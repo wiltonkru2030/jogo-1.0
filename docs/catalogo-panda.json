@@ -1,0 +1,596 @@
+[
+  {
+    "arquivo_original": "333553.jpg",
+    "arquivo": "ArtSource/Panda/acoes/aceno_em_movimento.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "73ffdcee2d84cb0f5f53543c2696137838f4de22892f05afcbb8dd20698b0398"
+  },
+  {
+    "arquivo_original": "333496.jpg",
+    "arquivo": "ArtSource/Panda/acoes/aceno_feliz_mao_cintura.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "ddb41abd0a8eac68bece35090c2f80a927dba0b74bfda3387d8d3c2705d0936a"
+  },
+  {
+    "arquivo_original": "333498.jpg",
+    "arquivo": "ArtSource/Panda/acoes/aceno_sorriso.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "f0be2a55f06c28032138fdf22507529c3930125090c8f1e479f45b7e4b787c38"
+  },
+  {
+    "arquivo_original": "333501.jpg",
+    "arquivo": "ArtSource/Panda/acoes/joinha_duplo.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "e229deaf60adaf30c5a8faa612af9150edbe414cd804fade1bb2498cad951c70"
+  },
+  {
+    "arquivo_original": "333502.jpg",
+    "arquivo": "ArtSource/Panda/angulos/costas.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "78291ec3d5a9604c70042c8b2f892e23f03577057ad7dcb4ed07cc63900749a6"
+  },
+  {
+    "arquivo_original": "333504.jpg",
+    "arquivo": "ArtSource/Panda/angulos/costas_cabeca_virada.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "21544fff9640c6061c41811612f179a2bc2472303a843f40d15d106a70911e24"
+  },
+  {
+    "arquivo_original": "333503.jpg",
+    "arquivo": "ArtSource/Panda/angulos/perfil_direito.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "7ce888373d60473a09bff13fafdef6086ba6132c6c21b8f529f5a532a323bf42"
+  },
+  {
+    "arquivo_original": "333529.jpg",
+    "arquivo": "ArtSource/Panda/angulos/perfil_direito_variacao.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "02a7011c432dbb01ac51a45754c6271b69afc0b5fd24294a893ac073c2d537ab"
+  },
+  {
+    "arquivo_original": "333505.jpg",
+    "arquivo": "ArtSource/Panda/angulos/tres_quartos_joinha.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "fa9ee9422b9c1c62725424dda63b05a758868e1ae40e6288a370b869824b70ac"
+  },
+  {
+    "arquivo_original": "333489.jpg",
+    "arquivo": "ArtSource/Panda/base/frente_bracos_abertos.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "7dc7a019660badd982863ff14d88c43bf99e59056f0a24bfafb9e99c8ca73842"
+  },
+  {
+    "arquivo_original": "333532.jpg",
+    "arquivo": "ArtSource/Panda/base/frente_bracos_relaxados.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "f3387bcec1fcee4b3233f551afbed5e3ec296ecd186305ca35231de21db975de"
+  },
+  {
+    "arquivo_original": "333536.png",
+    "arquivo": "ArtSource/Panda/base/tres_quartos_neutro.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "9ecb9a73d9a76fab488ba456fbfeb4557c62bff461ca9e8d373ca72f385d8034"
+  },
+  {
+    "arquivo_original": "a_clean_high_detail_3d_style_cute_cartoon_panda_c.png",
+    "arquivo": "ArtSource/Panda/caminhada_lateral/ia_passo_03.png",
+    "origem": "ia",
+    "formato": "PNG",
+    "largura": 1254,
+    "altura": 1254,
+    "sha256": "5d6c7fb6b0d965549f294e3e0e003b079bbc77799a4761fba2b6385e854c4e13"
+  },
+  {
+    "arquivo_original": "a_crisp_high_quality_3d_styled_cute_character_ren.png",
+    "arquivo": "ArtSource/Panda/caminhada_lateral/ia_passo_04.png",
+    "origem": "ia",
+    "formato": "PNG",
+    "largura": 1254,
+    "altura": 1254,
+    "sha256": "2ee4f55c0d2e1c337dc280cbb3da635eb784b3f582938213ee2a57be7154b9f2"
+  },
+  {
+    "arquivo_original": "a_crisp_high_detail_3d_cartoon_render_on_a_bright.png",
+    "arquivo": "ArtSource/Panda/caminhada_lateral/ia_passo_05.png",
+    "origem": "ia",
+    "formato": "PNG",
+    "largura": 1254,
+    "altura": 1254,
+    "sha256": "5af6b385fdde353655db1417f0f6f6ed2bd83c65844f81ebd2b3f8d3aad8a4c2"
+  },
+  {
+    "arquivo_original": "333528.jpg",
+    "arquivo": "ArtSource/Panda/caminhada_lateral/passo_01.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "981d96c306183fd322267369adb1acec89c8b1bdbff940a14222bf27277314a7"
+  },
+  {
+    "arquivo_original": "333535.jpg",
+    "arquivo": "ArtSource/Panda/caminhada_lateral/passo_02.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "30d89e5dd70d4ca3975a8689b9609369aa789b8e94cbbd06589b46c5933f4cc3"
+  },
+  {
+    "arquivo_original": "333544.jpg",
+    "arquivo": "ArtSource/Panda/caminhada_tres_quartos/passo_aceno.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "aba3283d0777b38d53fe8a7be742bc1323fa8fe92ae371cca7aa501ba60bab82"
+  },
+  {
+    "arquivo_original": "333537.png",
+    "arquivo": "ArtSource/Panda/caminhada_tres_quartos/passo_boca_fechada.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "97753f1c86f264ec19e0edf547b7bbfc05b2ce078106da34cd9a2f92929a3361"
+  },
+  {
+    "arquivo_original": "333546.jpg",
+    "arquivo": "ArtSource/Panda/caminhada_tres_quartos/passo_esquerda.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "86f5a5a5cff71ce6e343c4ada55732ffb54323be3ecf01b26e0cbc8251df9c6d"
+  },
+  {
+    "arquivo_original": "333543.png",
+    "arquivo": "ArtSource/Panda/caminhada_tres_quartos/passo_olhos_fechados.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "937824fd7a1ec20ba7499a06706f84e3d19d3fef27d25ad786a593e0e0f0d78d"
+  },
+  {
+    "arquivo_original": "333554.png",
+    "arquivo": "ArtSource/Panda/caminhada_tres_quartos/passo_piscadela_lingua.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "94d9cdb037e7a00dacc582a28fee4e685c5d68c78e30f0cad2f6cb5ebd3132ea"
+  },
+  {
+    "arquivo_original": "333538.png",
+    "arquivo": "ArtSource/Panda/caminhada_tres_quartos/passo_sorriso_01.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "35b69a32926ea994742d741b858176fafa7e6bd52447e6c6573cb7155678fd06"
+  },
+  {
+    "arquivo_original": "333539.png",
+    "arquivo": "ArtSource/Panda/caminhada_tres_quartos/passo_sorriso_02.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "1a88be7321184f42a09d9f0a967ec43575ef0c1fec226918d48ad51d4da6116c"
+  },
+  {
+    "arquivo_original": "333541.png",
+    "arquivo": "ArtSource/Panda/caminhada_tres_quartos/passo_sorriso_03.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "56767a2b10cd74626bafb33b53e62da139218af54c436d1842acc7352ffb2ff0"
+  },
+  {
+    "arquivo_original": "a_high_quality_3d_cartoon_illustration_on_a_bright.png",
+    "arquivo": "ArtSource/Panda/corrida/ia_corrida_com_efeitos.png",
+    "origem": "ia",
+    "formato": "PNG",
+    "largura": 1254,
+    "altura": 1254,
+    "sha256": "1352db457d926e58f4ea204b9cfcfd6db535b0b93a8a49d4c280832b2638b269"
+  },
+  {
+    "arquivo_original": "333550.jpg",
+    "arquivo": "ArtSource/Panda/corrida/tres_quartos_direita.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "d99adc36187838a3cf9ea5e630ac64b22e204040ebb8dcd2c1a0dceff18a4e16"
+  },
+  {
+    "arquivo_original": "333547.jpg",
+    "arquivo": "ArtSource/Panda/corrida/tres_quartos_direita_suspenso.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "8b39e9e6293bb3edce3b0e7d79dc664982fbd01b41f71dbe5fabc4d500ad9106"
+  },
+  {
+    "arquivo_original": "333552.jpg",
+    "arquivo": "ArtSource/Panda/corrida/tres_quartos_esquerda.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "c34a31b3f19829808d15edde3086fb4f8e723ad1817838a86eaee977e5077e5d"
+  },
+  {
+    "arquivo_original": "333548.jpg",
+    "arquivo": "ArtSource/Panda/corrida/tres_quartos_esquerda_suspenso.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "38ebb6a36e408303a90c46f321634fd17dd9b96ba57c0b65d2adbc1633e659c8"
+  },
+  {
+    "arquivo_original": "333549.jpg",
+    "arquivo": "ArtSource/Panda/danca/braco_perna_elevados.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "d3f8bbc2b22737f7923a42d7ccca722394520b0647cb1768f75bdbb6e14e941b"
+  },
+  {
+    "arquivo_original": "333545.jpg",
+    "arquivo": "ArtSource/Panda/danca/equilibrio_perna_elevada_01.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "9935c6a8719c8dae7cf79b57e26b4966e991660e84f3e4826ca7348d6845f5d3"
+  },
+  {
+    "arquivo_original": "333490.jpg",
+    "arquivo": "ArtSource/Panda/expressoes/assustado.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "d2ff26426e6c84c31b6eda3c303d9d76ce614a36db52395900526501b47f81f3"
+  },
+  {
+    "arquivo_original": "333499.jpg",
+    "arquivo": "ArtSource/Panda/expressoes/irritado.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "c1efaeae86d429f8d76c6851ac4a8d7abbad4a6d0219551f0c918770ae73a17a"
+  },
+  {
+    "arquivo_original": "333487.jpg",
+    "arquivo": "ArtSource/Panda/expressoes/pensativo.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "9904489bf78476be9401cdfbba73ee4583d32c3b206eb741e3ffc9056a6bf2f1"
+  },
+  {
+    "arquivo_original": "333500.jpg",
+    "arquivo": "ArtSource/Panda/expressoes/sonolento.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "44dd2bb5699c404b112ba97e784f905ca634c5076107b72c5b7cf8825a9640b6"
+  },
+  {
+    "arquivo_original": "333497.jpg",
+    "arquivo": "ArtSource/Panda/expressoes/surpreso.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "3992c0c3357b5cf4da3337c28b917fdcf5f9ceb5a440b716a5f461f6dd859cb3"
+  },
+  {
+    "arquivo_original": "333491.jpg",
+    "arquivo": "ArtSource/Panda/expressoes/triste_chorando.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "bc926502454b881ce65758136cb2b2a1859c23f63a44ba2b6928b47184af688c"
+  },
+  {
+    "arquivo_original": "333533.jpg",
+    "arquivo": "ArtSource/Panda/olhos/fechados.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "7c8967eddb8d975a81c6f2cc50919596933eff2c19e858618bd1ea1beded2b59"
+  },
+  {
+    "arquivo_original": "333534.jpg",
+    "arquivo": "ArtSource/Panda/olhos/piscadela.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "737e4412712f614e7b70e815a3bbf72257b270a9a101c92e25beaf92d03aeead"
+  },
+  {
+    "arquivo_original": "333488.jpg",
+    "arquivo": "ArtSource/Panda/pulo/alegria_pernas_alternadas.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "6043b9770b97e2819e0f02170e95fadb108cc249b7fcd721e45ed7169e6f63f5"
+  },
+  {
+    "arquivo_original": "333524.jpg",
+    "arquivo": "ArtSource/Panda/pulo/dois_pes.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "c27acb52bc66a1ea36d1136cd6eab2d82cfa536e6a65ae18dc5bc7efef8cd0b0"
+  },
+  {
+    "arquivo_original": "333551.jpg",
+    "arquivo": "ArtSource/Panda/pulo/frontal_pernas_abertas.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "994c9aee84d3e21249effde6f3f256d103cdbfea8b9b39104bda39d323148568"
+  },
+  {
+    "arquivo_original": "a_vibrant_high_detail_3d_cartoon_illustration_on.png",
+    "arquivo": "ArtSource/Panda/pulo/ia_pulo_com_efeitos.png",
+    "origem": "ia",
+    "formato": "PNG",
+    "largura": 1254,
+    "altura": 1254,
+    "sha256": "015e5aa08ef151211139b0c9a19d2c411b5cb50c0ee3dfcb4640dee992a4d3d0"
+  },
+  {
+    "arquivo_original": "333567.jpg",
+    "arquivo": "ArtSource/Panda/roupas/astronauta/admirado.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "b745afd04e6ca1b8afa4b15d15fccfab3f148eeff714d1889a3937a4839a3651"
+  },
+  {
+    "arquivo_original": "333557.jpg",
+    "arquivo": "ArtSource/Panda/roupas/astronauta/principal.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "0788f1edad6996ac6522e2ff85ef41a73d405c780f0e9c533853eddae4bc392a"
+  },
+  {
+    "arquivo_original": "333555.jpg",
+    "arquivo": "ArtSource/Panda/roupas/casual/principal.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "6cf5db534e8a8ab81b754ec46b0a261ac893adb6e7b7bcd0a44a2a69eb8424ed"
+  },
+  {
+    "arquivo_original": "333565.jpg",
+    "arquivo": "ArtSource/Panda/roupas/casual/surpreso.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "4f6fa2aace7be908524e8bddd212d4b802b6790aee90fce9f2270b8961ce57dd"
+  },
+  {
+    "arquivo_original": "a_crisp_highly_detailed_3d_cartoon_character_on_a.png",
+    "arquivo": "ArtSource/Panda/roupas/chuva/principal.png",
+    "origem": "ia",
+    "formato": "PNG",
+    "largura": 1254,
+    "altura": 1254,
+    "sha256": "2dc4591751536b038bafce571986a7242f8027908fd6f78586160cd1ecde02e7"
+  },
+  {
+    "arquivo_original": "333569.jpg",
+    "arquivo": "ArtSource/Panda/roupas/cozinheiro/enjoado.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "f21799367acd6312e4e8c92bcc3a3d8d1af19c01d6f682b1929fa39643ea5f42"
+  },
+  {
+    "arquivo_original": "333559.jpg",
+    "arquivo": "ArtSource/Panda/roupas/cozinheiro/principal.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "765ba92ad06fe05e713a151fa3efcfad15b444b263e8fbcff1012c4bd377a897"
+  },
+  {
+    "arquivo_original": "a_crisp_high_detail_3d_cgi_cartoon_character_on_a.png",
+    "arquivo": "ArtSource/Panda/roupas/esportivo_x/principal.png",
+    "origem": "ia",
+    "formato": "PNG",
+    "largura": 1254,
+    "altura": 1254,
+    "sha256": "7bf97277ce6b01c38539ca3dbe48b84a0da90378410a9f5950d5a266bec56ca5"
+  },
+  {
+    "arquivo_original": "333560.jpg",
+    "arquivo": "ArtSource/Panda/roupas/futebol/principal.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "29517060c4125f580f51631f2fd55d43cc152a96e425b167c83b38e062e41800"
+  },
+  {
+    "arquivo_original": "333570.jpg",
+    "arquivo": "ArtSource/Panda/roupas/futebol/triste.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "ee3f60dfe1613078ccce86d2f9fae1eddeaf24ae894d2c12b10ad591c2045370"
+  },
+  {
+    "arquivo_original": "333561.jpg",
+    "arquivo": "ArtSource/Panda/roupas/inverno/principal.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "69162135efb67c7a7da325b386597813a7c9dc47d160b47021da6d36842cf345"
+  },
+  {
+    "arquivo_original": "333571.jpg",
+    "arquivo": "ArtSource/Panda/roupas/inverno/sentindo_frio.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "c0472caba70454adabf36213834a5a3a90a2051185d8595d46135f748be62c42"
+  },
+  {
+    "arquivo_original": "333573.jpg",
+    "arquivo": "ArtSource/Panda/roupas/ninja/assustado.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "edcc888aa652646a74920608e12f975832ce5336cdb65017f176555a757587d7"
+  },
+  {
+    "arquivo_original": "333563.jpg",
+    "arquivo": "ArtSource/Panda/roupas/ninja/principal.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "ba5f9be34347ac53598c1d7ad52737423e11e2a33df89f42d0e3faf893c0b6be"
+  },
+  {
+    "arquivo_original": "333568.jpg",
+    "arquivo": "ArtSource/Panda/roupas/pirata/piscando.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "be009b75e382c0394dde756149812a8f3401e05b214a5775e9763e46fced27ad"
+  },
+  {
+    "arquivo_original": "333558.jpg",
+    "arquivo": "ArtSource/Panda/roupas/pirata/principal.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "d9ef21f79182828bc7c86138ad44c929d025285edfcae9e41d11cceecceff2d7"
+  },
+  {
+    "arquivo_original": "333566.jpg",
+    "arquivo": "ArtSource/Panda/roupas/super_heroi/bravo.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "9a3db53c7ac015c470ab745732272e685f590bb373ee58ee5f570d80a2998e86"
+  },
+  {
+    "arquivo_original": "333556.jpg",
+    "arquivo": "ArtSource/Panda/roupas/super_heroi/principal.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "ee22cc11eabe272b3ef2e5a5a2ca8f8eb9878b6ce56f2bae2bbc47aaef3ebf8a"
+  },
+  {
+    "arquivo_original": "333574.jpg",
+    "arquivo": "ArtSource/Panda/roupas/surfista/bocejando.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "3b7f2646939e0b3f75eea09e1b41c48cefb34c1934f160729c066e9bbd3c4ad1"
+  },
+  {
+    "arquivo_original": "333564.jpg",
+    "arquivo": "ArtSource/Panda/roupas/surfista/principal.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "ccd6bafcc2fb2862d2f4f1f500aef13f53488c41fa192dacb3543225b9d28bb5"
+  },
+  {
+    "arquivo_original": "333572.jpg",
+    "arquivo": "ArtSource/Panda/roupas/terno/envergonhado.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "306b61e7704ed63f9d0581f6903f5dc0fb12fd3ad1c3e060a9c7605dcfdc5c5f"
+  },
+  {
+    "arquivo_original": "333562.jpg",
+    "arquivo": "ArtSource/Panda/roupas/terno/principal.webp",
+    "origem": "usuario",
+    "formato": "WEBP",
+    "largura": 1536,
+    "altura": 1536,
+    "sha256": "4e7978f891215bd60aa27ab576308783b6a245741cadc1c35634bb16b43d1911"
+  }
+]

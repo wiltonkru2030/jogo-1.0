@@ -1,0 +1,8 @@
+PANDINHA X — 66 IMAGENS
+Extraia o ZIP na raiz do repositório wiltonkru2030/jogo-1.0.
+Os arquivos ArtSource são originais de referência, não sprites finais.
+Para enviar um arquivo por commit, abra Git Bash na raiz do repositório,
+confirme que está na branch main e que origin aponta para o projeto correto.
+Execute: bash enviar-imagens.sh
+O script exige autenticação GitHub já configurada e não altera arquivos existentes
+que tenham mudanças diferentes sem interromper a operação.
