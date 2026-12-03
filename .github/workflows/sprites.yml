@@ -1,0 +1,40 @@
+name: Gerar sprites transparentes
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ArtSource/Panda/**'
+      - 'tools/remover_fundo.py'
+      - '.github/workflows/sprites.yml'
+permissions:
+  contents: write
+concurrency:
+  group: sprites-panda-main
+  cancel-in-progress: false
+jobs:
+  sprites:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependências
+        run: python -m pip install Pillow==11.3.0 numpy==2.2.6 scipy==1.15.3
+      - name: Processar todas as imagens
+        run: python tools/remover_fundo.py
+      - name: Versionar sprites no próprio GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- Assets/PandinhaX/Art/Panda
+          if git diff --cached --quiet; then
+            echo "Sprites já atualizados."
+            exit 0
+          fi
+          git commit -m "art: gerar sprites PNG transparentes do Panda"
+          git push origin HEAD:main
