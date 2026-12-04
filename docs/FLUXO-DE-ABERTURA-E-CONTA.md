@@ -40,7 +40,7 @@ Local: Configurações → Minha conta. No primeiro acesso, disponibilizar recup
 - Provedores propostos: Google (Android inicialmente), Apple quando plataforma e requisitos justificarem. "Continuar como visitante" ou voltar. Não criar formulário de cadastro extenso.
 - Login não é backup por si só: implementar autenticação real, vínculo seguro da identidade local, armazenamento em nuvem, resolução de conflitos de save, sincronização idempotente, recuperação em outro aparelho e exclusão de conta/dados quando aplicável. Não sobrescrever automaticamente progresso local ou remoto; apresentar escolha clara em conflito.
 - Mostrar estado de conexão/sincronização, erros compreensíveis, tentativa novamente, logout sem apagar dados indevidamente.
-- MVP: save local, sem serviço de conta obrigatório. Provedores e backend de nuvem ainda não escolhidos; não exibir botões de login funcionais fictícios. Vinculação online é etapa posterior, com revisão de privacidade infantil.
+- MVP: save local, sem serviço de conta obrigatório. Backend de nuvem escolhido: SuperDB PandaX (ver [planejamento](SUPERDB-PANDAX.md)); provedores e integração mobile ainda a validar; não exibir botões de login funcionais fictícios. Vinculação online é etapa posterior, com revisão de privacidade infantil.
 
 ## 8. Voz e permissões
 - Solicitar microfone somente na primeira utilização da conversa com Panda, após explicação: "Converse com Panda! Panda pode ouvir sua voz e repetir o que você falar de um jeito divertido."
