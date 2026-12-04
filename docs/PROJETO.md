@@ -21,3 +21,6 @@ Configurações: volume de música/efeitos separados, vibração, notificações
 
 ## Arquitetura proposta
 Unity 2D, C#, Canvas responsivo, cenas/prefabs, ScriptableObjects para catálogo e balanceamento; Runtime, Editor, Tests, Scenes, Prefabs, Data. Separar estado do Panda, inventário, economia, navegação, áudio, partículas e persistência. JSON versionado local em persistentDataPath, gravação temporária/backup, recuperação de dados inválidos, relógio UTC e limite offline. Sem servidor ou conta obrigatórios no MVP; nuvem posterior a decidir. Atlas por categoria, compressão com alpha, carregamento sob demanda, pooling de partículas, preservar originais. Medir memória, FPS e toque em Android real; meta 60 FPS quando suportado, 30 estáveis em aparelhos modestos. Licenças e privacidade infantil precisam revisão antes de publicar.
+
+## Fluxo de abertura e conta
+Ver [especificação detalhada](FLUXO-DE-ABERTURA-E-CONTA.md). Splash, loading real, boas-vindas no primeiro acesso, sala de estar diretamente, tutorial contextual e recompensa diária quando disponível. Login opcional em Configurações → Minha conta, visitante offline por padrão. Nuvem e provedores são expansão; microfone somente no contexto da função de voz.
