@@ -46,6 +46,7 @@ internal static class NavigationSmoke
             Check(opening.OpenSettingsChild(LobbyModal.Account) && opening.Modal == LobbyModal.Account, "Minha conta.");
             Check(opening.CloseModal() && opening.Modal == LobbyModal.Settings, "Retorno a configurações.");
             Check(!opening.TryShowDailyGift(Start, false) && opening.CloseModal(), "Recompensa sobre configurações.");
+            session.Tutorial.Skip();
             Check(opening.TryShowDailyGift(Start, false) && opening.Modal == LobbyModal.DailyGift, "Recompensa disponível.");
             Check(opening.CloseModal() && !opening.TryShowDailyGift(Start, false), "Pop-up repetido.");
             navigation.Select("bedroom");
