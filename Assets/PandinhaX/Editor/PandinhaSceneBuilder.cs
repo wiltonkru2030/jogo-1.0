@@ -62,7 +62,7 @@ namespace PandinhaX.EditorTools
             if (font == null) throw new InvalidOperationException("Fonte interna não encontrada.");
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var camera = new GameObject("Main Camera", typeof(Camera));
+            var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             camera.tag = "MainCamera";
             camera.GetComponent<Camera>().clearFlags = CameraClearFlags.SolidColor;
             camera.GetComponent<Camera>().backgroundColor = Cream;
@@ -85,6 +85,8 @@ namespace PandinhaX.EditorTools
             var rooms = controllers.AddComponent<UnityRoomController>();
             var modals = controllers.AddComponent<UnityLobbyModalController>();
             var hud = controllers.AddComponent<UnityPandaHud>();
+            var audio = controllers.AddComponent<UnityGameAudio>();
+            Bind(audio, "saves", save, "opening", opening);
 
             var splash = Panel(root, "Splash", Cream);
             ImageAt(splash.transform, "Logo", logo, .22f, .24f, .78f, .76f);
