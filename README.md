@@ -10,6 +10,7 @@ Interação por toque, moedas, itens, fome, sede, sono, higiene, alegria e saúd
 - [Inventário de arte e pendências](docs/ARTE-E-PENDENCIAS.md)
 - [Roteiro de implementação e testes](docs/ROADMAP.md)
 - [Fluxo de abertura, conta e configurações](docs/FLUXO-DE-ABERTURA-E-CONTA.md)
+- [Configuração Unity e gerador de cena](docs/CONFIGURACAO-UNITY.md)
 - [Navegação e abertura: implementação inicial](docs/NAVEGACAO-E-ABERTURA.md)
 - [Recompensas, missões e conquistas](docs/RECOMPENSAS-MISSOES-E-CONQUISTAS.md)
 - [Guarda-roupa, níveis e experiência](docs/GUARDA-ROUPA-E-PROGRESSAO.md)
@@ -19,7 +20,7 @@ Interação por toque, moedas, itens, fome, sede, sono, higiene, alegria e saúd
 - [Catálogo histórico das referências do Panda](docs/catalogo-panda.md)
 
 ## Estado verificado em 03/12/2026
-170 arquivos gráficos em Assets/PandinhaX/Art, incluindo 15 brinquedos. Pasta VFX pronta, mas 15 imagens produzidas ainda não enviadas na verificação. O catálogo histórico de 66 fontes não é o inventário atual de sprites. Ainda não há projeto Unity completo, cenas ou APK. O primeiro núcleo C# independente do Unity foi iniciado; testes de fumaça escritos, mas ainda não executados.
+170 arquivos gráficos em Assets/PandinhaX/Art, incluindo 15 brinquedos. Pasta VFX pronta, mas 15 imagens produzidas ainda não enviadas na verificação. O catálogo histórico de 66 fontes não é o inventário atual de sprites. Estrutura inicial Unity 6.3 LTS e gerador de cena adicionados. Boot.unity, configurações completas e APK ainda dependem da execução do Editor. O primeiro núcleo C# independente do Unity foi iniciado; testes de fumaça escritos, mas ainda não executados.
 
 ## Próxima etapa
 Criar projeto Unity 2D na raiz sem sobrescrever arte. Definir versão LTS, orientação landscape, importadores e primeira cena jogável. Pendências artísticas não bloqueiam o MVP.
@@ -49,3 +50,5 @@ Backend escolhido: SuperDB PandaX para autenticação e sincronização futura, 
 - `RewardService` e `RewardState`: calendário de 7 coletas, 5 missões diárias, 7 conquistas permanentes e save v4. UI e validação Unity pendentes.
 
 - `NavigationService`, `OpeningFlow` e controladores Unity: cinco ambientes, fluxo de abertura e modais. Cenas e referências de sprites ainda não montadas.
+
+- `Assets/PandinhaX/Editor/PandinhaSceneBuilder.cs`: menu Pandinha X > Montar cena inicial. Consulte as instruções de configuração Unity.
