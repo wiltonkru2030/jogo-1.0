@@ -19,4 +19,18 @@ Apenas a combinação imediatamente após uma troca concede carga, com prioridad
 Referenciar `Assets/PandinhaX/Art/Puzzle/Icons/catalogo.csv`. Não duplicar moedas, diamantes ou as frutas compartilhadas. Auditoria automática não é aprovação visual. Placa de nível precisa de arte sem número fixo.
 
 ## Pendências
-Obstáculos, objetivos por fruta, fases e desbloqueios, carteira compartilhada, salvamento e prevenção de recompensa duplicada, interface Unity, eventos de animação por etapa, integração de navegação e validação Android. Os poderes operam como cargas da partida, não como peças especiais que permanecem no tabuleiro. A UI ainda não está conectada ao motor.
+Fases e desbloqueios, carteira compartilhada, salvamento e prevenção de recompensa duplicada, interface Unity, eventos de animação por etapa, integração de navegação e validação Android. Os poderes operam como cargas da partida, não como peças especiais que permanecem no tabuleiro. A UI ainda não está conectada ao motor.
+
+## Objetivos e obstáculos
+Cada partida pode configurar metas de coleta por fruta e posições de obstáculos. Vitória exige pontuação mínima, todas as metas de coleta e destruição de todos os obstáculos colocados. Frutas removidas por combinação, cascata ou poder contam uma vez; embaralhar não conta.
+
+| Obstáculo | Resistência | Como recebe dano |
+|---|---:|---|
+| Caixa de madeira | 2 | Remoção na casa ou vizinha ortogonal |
+| Bloco de gelo | 1 | Remoção na própria casa |
+| Cerca de bambu | 2 | Remoção na casa ou vizinha ortogonal |
+| Pedra | 3 | Efeito direto de poder na casa |
+| Cipó | 1 | Remoção na própria casa |
+| Mel | 2 | Remoção na própria casa |
+
+Nesta implementação são camadas fixas sobre as casas: não bloqueiam troca, combinação nem gravidade. Cada camada recebe no máximo um dano por etapa de resolução; cascatas podem danificar outras camadas, mas não pedras. O furacão preserva posições, resistências e contadores. Regras e resistências são provisórias até balanceamento de fases. Fases com pedra precisam oferecer poderes suficientes; ainda não há garantia de solução de objetivos específicos. O motor informa durabilidade e quantidade restante; a representação visual ainda será implementada.
