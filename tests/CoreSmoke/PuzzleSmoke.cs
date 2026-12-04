@@ -64,6 +64,41 @@ internal static class PuzzleSmoke
                 var result=b.TrySwap(ar,ac,br,bc);
                 Check(result.Result==PuzzleSwapResult.Accepted && result.Removed>=3 && result.Cascades>=1,"combinação");
                 Check(b.Score==score+result.Points && b.MovesLeft==moves-1 && Stable(b),"resolução");
+                Check(result.Frames.Count==result.Cascades,"um quadro por cascata");
+                int totalRemoved=0,totalPoints=0;
+                for(int f=0;f<result.Frames.Count;f++)
+                {
+                    var frame=result.Frames[f];
+                    totalRemoved+=frame.RemovedCount;totalPoints+=frame.Points;
+                    int marked=0;
+                    for(int col=0;col<frame.Columns;col++)
+                    {
+                        int missing=0;
+                        for(int row=0;row<frame.Rows;row++)
+                        {
+                            if(frame.Removed(row,col)){marked++;missing++;}
+                            if(f>0) Check(frame.Before(row,col)==result.Frames[f-1].After(row,col),"continuidade");
+                            Check((int)frame.After(row,col)>=0 && (int)frame.After(row,col)<b.FruitCount,"fruta reposta");
+                        }
+                        int dest=frame.Rows-1;
+                        for(int row=frame.Rows-1;row>=0;row--)
+                            if(!frame.Removed(row,col))
+                            {
+                                Check(frame.DropDistance(dest,col)==dest-row && frame.After(dest,col)==frame.Before(row,col),"gravidade preserva fruta");
+                                dest--;
+                            }
+                        while(dest>=0){Check(frame.DropDistance(dest,col)==missing,"entrada acima do topo");dest--;}
+                    }
+                    Check(marked==frame.RemovedCount,"remoções por quadro");
+                }
+                Check(totalRemoved==result.Removed && totalPoints==result.Points,"totais dos quadros");
+                if(!result.Shuffled)
+                {
+                    var last=result.Frames[result.Frames.Count-1];
+                    for(int row=0;row<b.Rows;row++)
+                        for(int col=0;col<b.Columns;col++)
+                            Check(last.After(row,col)==b.Get(row,col),"estado final");
+                }
             }
             Check(b.Status==PuzzleStatus.Lost && b.MovesLeft==0,"fim por movimentos");
             Check(b.TrySwap(0,0,0,1).Result==PuzzleSwapResult.Finished,"fim bloqueia jogada");
