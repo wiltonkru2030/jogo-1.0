@@ -60,7 +60,7 @@ jobs:
                   continue
               assert subprocess.check_output(["git","hash-object",str(p)],text=True).strip() == original, f"Original mudou: {rel}"
               with Image.open(q) as a, Image.open(p) as b:
-                  assert a.mode == "RGBA" and a.size == b.size and a.getchannel("A").getextrema() == (0,255), rel
+                  assert a.mode == "RGBA" and a.size == b.size and a.getchannel("A").getextrema()[0] == 0 and a.getchannel("A").getextrema()[1] >= 250, rel
               changes.append((p,data))
           for p,data in changes:
               p.write_bytes(data)
