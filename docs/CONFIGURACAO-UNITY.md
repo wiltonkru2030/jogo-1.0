@@ -17,3 +17,5 @@ Logo real, splash/loading, boas-vindas, erro/retry, cinco cenários e ícones re
 
 ## Limitações
 Gerador e scripts Unity ainda não compilados nem executados; CI .NET testa núcleo, não Editor. Arte e layout não validados em execução. Próximo: loja/inventário, ações de cuidado por cômodo, guarda-roupa interativo, missões, configurações e calendário completo; depois áudio, animações, VFX, tutorial, SuperDB e APK. Nenhuma alteração no SuperDB.
+
+Atualização: gerador também monta loja e inventário com seis cartões por página, filtros, 59 sprites e ações por ambiente. Ver [interfaces](LOJA-INVENTARIO-E-CUIDADOS.md). O gerador continua sem sobrescrever Boot existente.
