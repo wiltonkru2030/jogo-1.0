@@ -10,6 +10,7 @@ Interação por toque, moedas, itens, fome, sede, sono, higiene, alegria e saúd
 - [Inventário de arte e pendências](docs/ARTE-E-PENDENCIAS.md)
 - [Roteiro de implementação e testes](docs/ROADMAP.md)
 - [Fluxo de abertura, conta e configurações](docs/FLUXO-DE-ABERTURA-E-CONTA.md)
+- [Configurações e recompensas visuais](docs/CONFIGURACOES-E-RECOMPENSAS-VISUAIS.md)
 - [Loja, inventário e cuidados](docs/LOJA-INVENTARIO-E-CUIDADOS.md)
 - [Configuração Unity e gerador de cena](docs/CONFIGURACAO-UNITY.md)
 - [Navegação e abertura: implementação inicial](docs/NAVEGACAO-E-ABERTURA.md)
@@ -55,3 +56,5 @@ Backend escolhido: SuperDB PandaX para autenticação e sincronização futura, 
 - `Assets/PandinhaX/Editor/PandinhaSceneBuilder.cs`: menu Pandinha X > Montar cena inicial. Consulte as instruções de configuração Unity.
 
 - `ItemPresentation` e `UnityItemPanel`: mapeamento de 59 imagens, loja, inventário e ações contextuais; gerador de cena atualizado, validação Unity pendente.
+
+- `UnitySettingsPanel`, `UnityRewardPanel`, `UnityGiftCalendar` e gerador: preferências locais, missões/conquistas coletáveis e calendário com progresso real. Validação visual pendente.
