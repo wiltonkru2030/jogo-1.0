@@ -79,6 +79,15 @@ namespace PandinhaX.Core
         private readonly PuzzleProgressState progress;
         private readonly EconomyService economy;
         public int Unlocked => progress.Unlocked;
+        public int CompletedCount
+        {
+            get { int count=0; foreach(int stars in progress.BestStars) if(stars>0) count++; return count; }
+        }
+        public int TotalStars
+        {
+            get { int count=0; foreach(int stars in progress.BestStars) count+=stars; return count; }
+        }
+        public bool CanStart(int id) => id>=1 && id<=Unlocked && id<=PuzzleLevels.Count;
         public PuzzleCampaign() : this(new PuzzleProgressState(), null) {}
         public PuzzleCampaign(PuzzleProgressState progress, EconomyService economy)
         { this.progress = progress ?? throw new ArgumentNullException(nameof(progress)); this.economy = economy; progress.Validate(); }
@@ -89,7 +98,7 @@ namespace PandinhaX.Core
         public int BestScore(int id) { PuzzleLevels.Get(id); return progress.BestScores[id-1]; }
         public bool TryStart(int id,int seed)
         {
-            if(id<1 || id>Unlocked || id>PuzzleLevels.Count) return false;
+            if(!CanStart(id) || (ActiveBoard!=null && ActiveBoard.Status==PuzzleStatus.Won && !recorded)) return false;
             ActiveLevel=PuzzleLevels.Get(id);
             ActiveBoard=ActiveLevel.CreateBoard(seed);
             recorded=false;
