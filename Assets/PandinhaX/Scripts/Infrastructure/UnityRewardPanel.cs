@@ -78,12 +78,13 @@ namespace PandinhaX.Infrastructure
             var list = achievements ? s.Rewards.LifetimeAchievements : s.Rewards.DailyMissions;
             if (slot < 0 || slot >= list.Count) return;
             var result = achievements ? s.Rewards.ClaimAchievement(list[slot].Id, Now) : s.Rewards.ClaimMission(list[slot].Id, Now);
+            bool saved = result == RewardResult.Success && saves.TrySave();
+            UnityGameAudio.Play(saved ? FeedbackCue.Reward : FeedbackCue.Error);
             if (feedback != null) feedback.text = result == RewardResult.Success ?
-                (saves.TrySave() ? "Recompensa coletada!" : saves.LastError) :
+                (saved ? "Recompensa coletada!" : saves.LastError) :
                 result == RewardResult.WalletFull ? "Carteira cheia." :
                 result == RewardResult.AlreadyClaimed ? "Recompensa já coletada." :
                 result == RewardResult.ClockInvalid ? "Confira o horário do aparelho." : "Objetivo ainda não concluído.";
-            else if (result == RewardResult.Success) saves.TrySave();
             Refresh();
         }
     }
