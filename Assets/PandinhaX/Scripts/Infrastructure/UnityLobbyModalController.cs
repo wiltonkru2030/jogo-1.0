@@ -39,6 +39,7 @@ namespace PandinhaX.Infrastructure
             if (rendered != opening.Flow.Modal) Render();
         }
 
+        public void OpenPuzzle() { Open(LobbyModal.Puzzle); }
         public void OpenDailyGift() { Open(LobbyModal.DailyGift); }
         public void OpenSettings() { Open(LobbyModal.Settings); }
         public void OpenAccount() { Open(LobbyModal.Account); }
