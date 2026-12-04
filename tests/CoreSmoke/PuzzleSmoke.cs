@@ -29,6 +29,14 @@ internal static class PuzzleSmoke
 
     public static void Run()
     {
+        Check(PuzzleGesture.TryDestination(2,2,6,6,50,10,20,out int gr,out int gc) && gr==2 && gc==3,"Deslize direita");
+        Check(PuzzleGesture.TryDestination(2,2,6,6,-50,10,20,out gr,out gc) && gr==2 && gc==1,"Deslize esquerda");
+        Check(PuzzleGesture.TryDestination(2,2,6,6,10,50,20,out gr,out gc) && gr==1 && gc==2,"Deslize acima");
+        Check(PuzzleGesture.TryDestination(2,2,6,6,10,-50,20,out gr,out gc) && gr==3 && gc==2,"Deslize abaixo");
+        Check(!PuzzleGesture.TryDestination(0,0,6,6,-50,0,20,out gr,out gc),"Deslize fora do tabuleiro");
+        Check(!PuzzleGesture.TryDestination(2,2,6,6,5,4,20,out gr,out gc),"Toque curto não é deslize");
+        Check(!PuzzleGesture.TryDestination(2,2,6,6,float.NaN,0,20,out gr,out gc),"Delta inválido");
+
         for(int seed=0;seed<50;seed++)
         {
             var b=new PuzzleBoard(seed, moves:10, targetScore:10000000);
