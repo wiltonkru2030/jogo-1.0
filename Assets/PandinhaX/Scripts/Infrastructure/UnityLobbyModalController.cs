@@ -52,7 +52,8 @@ namespace PandinhaX.Infrastructure
         private void Open(LobbyModal modal)
         {
             if (opening == null || !HasPanel(modal)) return;
-            if (opening.Flow.OpenModal(modal) || opening.Flow.OpenSettingsChild(modal)) Render();
+            if (opening.Flow.OpenModal(modal) || opening.Flow.OpenSettingsChild(modal))
+            { UnityGameAudio.Play(FeedbackCue.Click); Render(); }
         }
 
         public void Close()
@@ -69,11 +70,15 @@ namespace PandinhaX.Infrastructure
             {
                 bool saved = saves.TrySave();
                 Close();
+                UnityGameAudio.Play(saved ? FeedbackCue.Reward : FeedbackCue.Error);
                 if (feedback != null) feedback.text = saved ? "Presente coletado!" : saves.LastError;
             }
             else if (giftFeedback != null)
+            {
+                UnityGameAudio.Play(FeedbackCue.Error);
                 giftFeedback.text = result == RewardResult.WalletFull ? "Carteira cheia." :
                     result == RewardResult.AlreadyClaimed ? "Presente já coletado." : "Presente indisponível.";
+            }
         }
 
         private bool HasPanel(LobbyModal id)
