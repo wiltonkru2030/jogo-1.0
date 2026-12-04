@@ -28,6 +28,7 @@ namespace PandinhaX.EditorTools
             string[] obstaclePaths={"caixa_madeira","bloco_gelo","cerca_bambu","pedra","cipo","mel"};
             string[] powerPaths={"martelo_bambu","patada_panda","fruta_arco_iris","foguete_bambu","coco_explosivo","furacao_bambu"};
             var fruits=new Sprite[9];var obstacles=new Sprite[6];
+            var specialSprites=new[]{Import(Art+p+"foguete_bambu.png",true),Import(Art+p+"foguete_bambu.png",true),Import(Art+p+"coco_explosivo.png",true),Import(Art+p+"fruta_arco_iris.png",true)};
             for(int i=0;i<fruits.Length;i++)fruits[i]=Import(Art+paths[i]+".png",true);
             for(int i=0;i<obstacles.Length;i++)obstacles[i]=Import(Art+p+obstaclePaths[i]+".png",true);
             Transform b;
@@ -52,9 +53,10 @@ namespace PandinhaX.EditorTools
                 var fruit=ImageAt(cell.transform,"Fruit",null,.05f,.05f,.95f,.95f);
                 var obstacle=ImageAt(cell.transform,"Obstacle",null,.52f,.0f,1f,.48f);
                 var hp=Label(cell.transform,"Durability","",.60f,.0f,1f,.36f,23,Dark);
-                cells[i]=new PuzzleCellView{button=btn,fruit=fruit,obstacle=obstacle,durability=hp};
+                var direction=Label(cell.transform,"Rocket direction","",.02f,.66f,.40f,.98f,24,Dark);
+                cells[i]=new PuzzleCellView{button=btn,fruit=fruit,obstacle=obstacle,durability=hp,direction=direction};
             }
-            Label(b,"Powers","Poderes",.73f,.80f,.97f,.89f,30,Dark);
+            Label(b,"Powers","Ajudas",.73f,.80f,.97f,.89f,30,Dark);
             var powers=new Button[6];var counts=new Text[6];
             for(int i=0;i<6;i++)
             {
@@ -79,8 +81,9 @@ namespace PandinhaX.EditorTools
                 el.FindPropertyRelative("fruit").objectReferenceValue=cells[i].fruit;
                 el.FindPropertyRelative("obstacle").objectReferenceValue=cells[i].obstacle;
                 el.FindPropertyRelative("durability").objectReferenceValue=cells[i].durability;
+                el.FindPropertyRelative("direction").objectReferenceValue=cells[i].direction;
             }
-            SetArray(so,"fruits",fruits);SetArray(so,"obstacles",obstacles);SetArray(so,"powers",powers);SetArray(so,"powerCounts",counts);
+            SetArray(so,"specialSprites",specialSprites);SetArray(so,"fruits",fruits);SetArray(so,"obstacles",obstacles);SetArray(so,"powers",powers);SetArray(so,"powerCounts",counts);
             so.ApplyModifiedPropertiesWithoutUndo();
             panel.SetActive(false);
             return panel;
