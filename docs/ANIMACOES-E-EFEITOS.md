@@ -1,0 +1,11 @@
+# Animações, expressões e efeitos visuais
+04/12/2026. Implementação inicial por sprites e efeitos UI; não executada no Unity.
+
+## Personagem
+UnityPandaAnimator é o único controlador de sprite e escala do Panda; UnityPandaHud mantém somente HUD/ações. Respiração sutil, piscar periódico, olhos fechados durante sono (pose provisória), expressões de cansaço, tristeza e preocupação por necessidades críticas, reações por carinho, cuidados, brincadeira, traje, despertar, recompensa diária e evolução. As reações usam poses de joinha, aceno e dança existentes em sequências curtas, com retorno automático ao estado de repouso. Traje equipado tem prioridade sobre poses sem roupa: mantém o sprite principal e recebe movimento suave; expressões específicas de roupa não integradas ainda. O retângulo mantém proporções, mas alinhamento de pivôs, transparência e variações de margens dos PNGs precisam ser conferidos visualmente. Não é rig 3D nem animação interpolada de membros.
+
+## Efeitos
+UnityPandaVfx reaproveita quatro imagens UI sem colisão/toque, com expansão e desaparecimento. Coração no carinho, água na bebida, bolhas na higiene, brilhos no cuidado e estrelas no presente/evolução. Dez sprites vinculados por PandinhaAnimationBuilder; o repositório possui 17 arquivos VFX atualmente. Qualidade baixa usa um efeito por evento; demais opções usam dois. Isso não altera a qualidade global de renderização. Pausa do aplicativo limpa efeitos temporários. Visual não depende do volume. Efeitos atrás de modais podem não ser visíveis; inventário fecha após uso/equipamento bem-sucedido e save confirmado para mostrar a reação, mas loja permanece aberta. Se save falhar, não repetir a transação automaticamente.
+
+## Validação e arte pendente
+ReactionSmoke verifica prioridade das expressões e mapeamento de eventos. CI .NET não compila scripts Unity. Gerador inclui bindings e não sobrescreve Boot existente. Testar sprites/escala, estado com trajes, toque, tempo de reação, modais, pausa e Android. Não foram integradas ainda sequências completas de caminhada/corrida/pulos, animações específicas de mastigação, banho, cama, dentes, uso de brinquedo ou rig/esqueleto; precisam de alinhamento e arte específica. Não foi gerado APK. SuperDB não alterado. Próximo: tutorial interativo e integração do puzzle de frutas já iniciado no Git, depois voz e sincronização.
