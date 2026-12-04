@@ -49,7 +49,6 @@ namespace PandinhaX.EditorTools
             }).ToArray();
             Sprite logo = Import(Art + "Logo/logo_pandinha_x.png", true);
             Sprite panda = Import(Art + "Panda/base/frente_bracos_relaxados.png", true);
-            Sprite blink = Import(Art + "Panda/olhos/fechados.png", true);
             var outfits = new ItemCatalog().All.Where(x => x.Kind == ItemKind.Outfit).Select(item =>
                 new OutfitSpriteBinding { id = item.Id, sprite = Import(Art + "Panda/roupas/" + item.Id + "/principal.png", true) }).ToArray();
             string[] needIcons = {"pandinha_fome_cutout", "pandinha_sede_cutout", "pandinha_sono_cutout",
@@ -120,6 +119,8 @@ namespace PandinhaX.EditorTools
             pet.targetGraphic = pandaImage;
             pet.transition = Selectable.Transition.None;
             UnityEventTools.AddPersistentListener(pet.onClick, hud.Pet);
+
+            BuildAnimations(controllers, c, pandaImage, panda, outfits, save, opening);
 
             var top = Box(c, "Top HUD", .02f, .86f, .98f, .98f);
             AddColor(top, new Color32(244,235,232,235));
@@ -196,20 +197,13 @@ namespace PandinhaX.EditorTools
                 "welcome", welcome, "lobby", lobby, "error", error, "progress", progress, "status", status, "errorText", errorText);
             Bind(rooms, "background", background, "roomTitle", title, "backgroundFade", fade, "saves", save);
             BindRooms(rooms, roomAssets);
-            Bind(hud, "saves", save, "opening", opening, "panda", pandaImage, "defaultSprite", panda, "blinkSprite", blink,
+            Bind(hud, "saves", save, "opening", opening,
                 "coins", coins, "gems", gems, "level", level, "feedback", feedback, "xp", xp,
                 "sleepButton", sleep, "petButton", pet, "sleepLabel", sleepLabel);
             var hs = new SerializedObject(hud);
             var list = hs.FindProperty("needs");
             list.arraySize = bars.Length;
             for (int i = 0; i < bars.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = bars[i];
-            list = hs.FindProperty("outfits"); list.arraySize = outfits.Length;
-            for (int i = 0; i < outfits.Length; i++)
-            {
-                var item = list.GetArrayElementAtIndex(i);
-                item.FindPropertyRelative("id").stringValue = outfits[i].id;
-                item.FindPropertyRelative("sprite").objectReferenceValue = outfits[i].sprite;
-            }
             hs.ApplyModifiedPropertiesWithoutUndo();
             Bind(modals, "opening", opening, "saves", save, "lobbyControls", controlsGroup,
                 "giftDescription", giftDescription, "feedback", feedback, "giftFeedback", giftFeedback, "collectGiftButton", collect);
