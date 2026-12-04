@@ -16,6 +16,7 @@ internal static class RewardSmoke
         var rewards = economy.Rewards;
         Check(rewards.DailyMissions.Count == 5 && rewards.LifetimeAchievements.Count == 7, "Catálogo de recompensas.");
         Check(rewards.IsGiftAvailable(Start) && rewards.NextGiftDay == 1, "Primeiro prêmio.");
+        Check(rewards.CalendarCollectedDays(Start) == 0 && rewards.GiftCoinsForDay(1) == 30 && rewards.GiftGemsForDay(7) == 2, "Calendário inicial.");
         Check(rewards.ClaimGift(Start) == RewardResult.Success && save.Wallet.Coins == 230, "Coleta diária.");
         Check(rewards.ClaimGift(Start + 1) == RewardResult.AlreadyClaimed, "Prêmio duplicado.");
         var restarted = new RewardService(save);
@@ -45,6 +46,8 @@ internal static class RewardSmoke
             next += 86400;
         }
         Check(rewards.NextGiftDay == 1 && save.Wallet.Gems == 12, "Prêmio final e reinício.");
+        Check(rewards.CalendarCollectedDays(next - 86400) == 7, "Exibir ciclo completo no sétimo dia.");
+        Check(rewards.CalendarCollectedDays(next) == 0, "Novo ciclo no dia seguinte.");
         save.Wallet.Coins = WalletState.MaxBalance;
         Check(rewards.ClaimGift(next) == RewardResult.WalletFull && rewards.IsGiftAvailable(next), "Prêmio perdido por carteira cheia.");
 
