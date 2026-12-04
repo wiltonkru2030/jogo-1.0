@@ -1,5 +1,5 @@
 # Inventário e pendências de arte
-Verificação em 03/12/2026, main 667b219fb7dc192a992debdb11fdc1218f6c9df8. Contagem por extensão; não comprova conteúdo distinto ou qualidade.
+Verificação em 04/12/2026 após a publicação dos recortes e a execução [47275029084](https://github.com/wiltonkru2030/jogo-1.0/actions/runs/47275029084). Contagem por extensão; não comprova conteúdo distinto ou qualidade.
 
 | Pasta em Assets/PandinhaX/Art | Imagens |
 |---|---:|
@@ -11,10 +11,13 @@ Verificação em 03/12/2026, main 667b219fb7dc192a992debdb11fdc1218f6c9df8. Cont
 | Drinks | 5 |
 | Hygiene | 8 |
 | Toys | 15 |
-| VFX | 0 |
-| Total | 170 |
+| VFX | 17 |
+| Puzzle | 48 |
+| Total | 235 |
 
-VFX: pasta pronta; 15 PNG produzidos fora do Git aguardam envio. Total após upload: 185. Catálogo antigo de 66 fontes é histórico. Não confundir quantidade de arquivos com animações finalizadas.
+Além dos 235 arquivos de arte, há 76 originais do Panda e 1 folha de referência do puzzle fora de Assets: 312 imagens no repositório. Os 76 sprites têm fontes correspondentes. A auditoria verificou 48 ícones do puzzle sem alertas, e sinalizou 11 bordas (10 VFX e o robô); nenhum alerta de ausência de transparência nos sprites. Os 5 cenários são intencionalmente opacos.
+
+Os 12 primeiros recortes corrigidos, o robô e o refinamento de 67 poses do Panda foram publicados. Os comparativos de VFX em fundos claro e escuro foram revisados em prévia: manter a transparência gradual dos efeitos, sem remover brilhos/bolhas por limiar global. Medir margens e alpha de borda; um alerta não implica necessariamente defeito. O robô tem margem estreita; avaliar enquadramento no Unity antes de redimensionar. A validação no Unity ainda está pendente. Não confundir quantidade de arquivos com animações finalizadas.
 
 ## Ícones pendentes — 31
 Ambientes (3): jardim, sala de jogos, mapa de aventuras. Reutilizar casa para sala, roupas para guarda-roupa, e loja existente.
@@ -22,7 +25,7 @@ Configurações (12): engrenagem, som ligado/desligado, música ligada/desligada
 Controles (16): seta esquerda/direita, fechar, confirmar, adicionar, diminuir, jogar, pausar, reiniciar, cadeado fechado/aberto, informações, microfone ligado/desligado, câmera, sair.
 Estilo cartoon 3D, controles simples e legíveis, PNG alpha 1:1, 1024px original desejado, exportar 128–256px conforme uso.
 
-## VFX — 15
+## VFX — 17 arquivos existentes; efeitos planejados
 Corações, brilho mágico, estrelas, bolhas, espuma, gotas, respingo, ZZZ, poeira, confetes, notas musicais, lágrimas, raio, fumaça mágica, aura de evolução. PNG 512×512. Validar alpha/bordas; parte veio de folha de sprites. Animar no Unity com Particle System, escala e opacidade. Extrair partículas individuais se necessário.
 
 ## Alimentos e itens
