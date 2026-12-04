@@ -38,6 +38,7 @@ namespace PandinhaX.EditorTools
             var status=Label(b,"Status","",.025f,.82f,.70f,.90f,28,Dark);
             var goals=Label(b,"Goals","",.025f,.74f,.70f,.82f,25,Dark);
             var gridGo=Box(b,"Board",.025f,.13f,.70f,.73f);
+            gridGo.AddComponent<RectMask2D>();
             var grid=gridGo.AddComponent<GridLayoutGroup>();
             grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=8;
             grid.spacing=new Vector2(4,4);grid.childAlignment=TextAnchor.MiddleCenter;
