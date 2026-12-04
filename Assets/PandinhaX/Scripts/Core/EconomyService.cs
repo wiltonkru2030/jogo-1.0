@@ -15,6 +15,7 @@ namespace PandinhaX.Core
         private readonly PandaSimulation panda;
         private long lastReusableAt;
         public ItemCatalog Catalog { get; private set; }
+        public ProgressionService Progression { get; private set; }
 
         public EconomyService(GameSave save, PandaSimulation panda)
         {
@@ -24,6 +25,7 @@ namespace PandinhaX.Core
                 throw new ArgumentException("Simulação e save precisam compartilhar o mesmo Panda.");
             save.Validate();
             Catalog = new ItemCatalog();
+            Progression = new ProgressionService(save);
         }
 
         public EconomyResult Purchase(string id, int quantity)
@@ -52,7 +54,7 @@ namespace PandinhaX.Core
             if (now < save.Panda.LastUpdatedUnixSeconds) return EconomyResult.ClockInvalid;
             panda.Advance(now);
             if (save.Panda.Sleeping) return EconomyResult.Sleeping;
-            if (item.Kind == ItemKind.Toy && lastToyAt > 0 && now - lastToyAt < 10)
+            if (item.Reusable && lastReusableAt > 0 && now - lastReusableAt < 10)
                 return EconomyResult.Cooldown;
 
             bool benefit = (item.Satiety > 0 && save.Panda.Satiety < 100f) ||
@@ -62,8 +64,9 @@ namespace PandinhaX.Core
             if (!benefit) return EconomyResult.NoBenefit;
             if (!panda.ApplyCare(now, item.Satiety, item.Hydration, item.Hygiene, item.Joy, 0))
                 return EconomyResult.WrongAction;
-            if (item.Kind == ItemKind.Toy) lastToyAt = now;
+            if (item.Reusable) lastReusableAt = now;
             else save.Inventory.RemoveOne(id);
+            Progression.AwardCare(item.Kind);
             return EconomyResult.Success;
         }
 
