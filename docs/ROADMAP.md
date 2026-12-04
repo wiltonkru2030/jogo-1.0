@@ -68,3 +68,5 @@ Controlador de apresentação separado do HUD, expressões por necessidades, res
 
 ### Atualização: tutorial e Puzzle de Frutas
 Tutorial de cinco passos com opção de pular/refazer; gerador monta tabuleiro de toque, metas, seis poderes, dica, fases e recordes. Campanha de 100 fases existente integrada ao save v5 e à carteira. Mapa, animações de cascata, balanceamento, partida persistida e validação Unity pendentes. Ver [TUTORIAL-E-PUZZLE](TUTORIAL-E-PUZZLE.md). Próxima etapa: esquema e integração segura SuperDB PandaX.
+
+Atualização: interação match-3 inspirada na mecânica de Homescapes, com identidade própria do Panda. Deslizar para direita/esquerda/cima/baixo troca apenas uma casa; três ou mais frutas em linha ou coluna validam a jogada. Sem combinação, troca retorna sem gastar movimento. Dois toques continuam disponíveis. Poderes direcionados usam toque no alvo. A interface anima a troca, mas a cascata ainda é redesenhada de uma vez. Testes de direção e limites no núcleo; toque/visual precisam ser validados no Unity.
