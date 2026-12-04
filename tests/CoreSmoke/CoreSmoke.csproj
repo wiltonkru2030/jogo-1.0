@@ -25,5 +25,7 @@
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/FeedbackCue.cs" Link="FeedbackCue.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/PandaReactionPolicy.cs" Link="PandaReactionPolicy.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/PuzzleLevels.cs" Link="PuzzleLevels.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/PuzzleProgressState.cs" Link="PuzzleProgressState.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/TutorialGuide.cs" Link="TutorialGuide.cs" />
   </ItemGroup>
 </Project>
