@@ -31,7 +31,7 @@ namespace PandinhaX.Core
     [Serializable]
     public sealed class GameSave
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
         // Sem valor padrão: versões ausentes devem ser rejeitadas pelo codec.
         public int Version;
         public PandaState Panda;
@@ -40,6 +40,7 @@ namespace PandinhaX.Core
         public WalletState Wallet;
         public ProgressionState Progression;
         public RewardState Rewards;
+        public PuzzleProgressState Puzzle;
         public bool WelcomeCompleted;
         public bool TutorialCompleted;
         public string CurrentRoom;
@@ -55,6 +56,7 @@ namespace PandinhaX.Core
                 Wallet = new WalletState(),
                 Progression = new ProgressionState(),
                 Rewards = new RewardState(),
+                Puzzle = new PuzzleProgressState(),
                 CurrentRoom = "living_room",
                 EquippedOutfit = "default"
             };
@@ -80,9 +82,14 @@ namespace PandinhaX.Core
             if (Version == 3)
             {
                 Rewards = new RewardState();
+                Version = 4;
+            }
+            if (Version == 4)
+            {
+                Puzzle = new PuzzleProgressState();
                 Version = CurrentVersion;
             }
-            if (Version != CurrentVersion || Panda == null || Settings == null || Inventory == null || Wallet == null || Progression == null || Rewards == null ||
+            if (Version != CurrentVersion || Panda == null || Settings == null || Inventory == null || Wallet == null || Progression == null || Rewards == null || Puzzle == null ||
                 Panda.Version != PandaState.CurrentVersion || Panda.LastUpdatedUnixSeconds <= 0)
                 throw new SaveDataException("Estrutura de progresso inválida.");
             Panda.Normalize();
@@ -91,6 +98,7 @@ namespace PandinhaX.Core
             Wallet.Validate();
             Progression.Validate();
             Rewards.Validate();
+            Puzzle.Validate();
             switch (CurrentRoom)
             {
                 case "living_room": case "kitchen": case "bathroom": case "bedroom": case "wardrobe":
