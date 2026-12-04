@@ -58,5 +58,6 @@ internal static class Program
         Check(invalid.Health == 0f && invalid.Energy == 0f && invalid.Joy == 100f,
             "Normalização de valores inválidos falhou.");
         Console.WriteLine("Pandinha X: verificações do núcleo concluídas.");
+        SaveSmoke.Run();
     }
 }
