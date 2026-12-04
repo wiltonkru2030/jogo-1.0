@@ -1,0 +1,30 @@
+name: Auditar arte do puzzle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Assets/PandinhaX/Art/Puzzle/**'
+      - 'Assets/PandinhaX/Art/Food/**'
+      - 'Assets/PandinhaX/Art/Icons/**'
+      - 'Assets/PandinhaX/Art/Panda/**'
+      - 'tools/auditar_puzzle.py'
+      - '.github/workflows/puzzle-arte.yml'
+permissions:
+  contents: read
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: python tools/auditar_puzzle.py --output "$RUNNER_TEMP/puzzle-arte"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditoria-puzzle
+          path: ${{ runner.temp }}/puzzle-arte
+          if-no-files-found: warn
