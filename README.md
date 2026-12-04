@@ -10,6 +10,7 @@ Interação por toque, moedas, itens, fome, sede, sono, higiene, alegria e saúd
 - [Inventário de arte e pendências](docs/ARTE-E-PENDENCIAS.md)
 - [Roteiro de implementação e testes](docs/ROADMAP.md)
 - [Fluxo de abertura, conta e configurações](docs/FLUXO-DE-ABERTURA-E-CONTA.md)
+- [Backend SuperDB PandaX](docs/SUPERDB-PANDAX.md)
 - [Inventário e economia](docs/INVENTARIO-E-ECONOMIA.md)
 - [Salvamento local: implementação inicial](docs/SALVAMENTO-LOCAL.md)
 - [Catálogo histórico das referências do Panda](docs/catalogo-panda.md)
@@ -32,4 +33,6 @@ Criar projeto Unity 2D na raiz sem sobrescrever arte. Definir versão LTS, orien
 
 - `GameSave`, `GameSession`, `LocalSaveStore` e adaptadores Unity: salvamento local e recuperação de backup, configurações persistentes e autosave. Integração de cena, validação Android e testes executados continuam pendentes.
 
-- `InventoryState`, `WalletState`, `ItemCatalog`, `EconomyService`: inventário, moedas, diamantes, compras e uso de itens; save v2 com migração. Catálogo inicial de 10 itens, testes escritos ainda não executados.
+- `InventoryState`, `WalletState`, `ItemCatalog`, `EconomyService`: inventário, moedas, diamantes, compras e uso de itens; save v2 com migração. Catálogo lógico de 60 itens, testes anteriores aprovados no CI; validação da expansão e mapeamento de sprites pendentes.
+
+Backend escolhido: SuperDB PandaX para autenticação e sincronização futura, mantendo save local offline.
