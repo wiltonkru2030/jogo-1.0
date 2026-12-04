@@ -9,6 +9,17 @@ namespace PandinhaX.Core
     public enum PuzzleSwapResult { Accepted, InvalidPosition, NotAdjacent, NoMatch, Finished, InvalidPower, NoPower }
     public enum PuzzlePower { MarteloBambu, PatadaPanda, FrutaArcoIris, FogueteBambu, CocoExplosivo, FuracaoBambu }
 
+    public enum PuzzleObstacle { None, CaixaMadeira, BlocoGelo, CercaBambu, Pedra, Cipo, Mel }
+
+    public sealed class PuzzleObstaclePlacement
+    {
+        public int Row { get; }
+        public int Column { get; }
+        public PuzzleObstacle Kind { get; }
+        public PuzzleObstaclePlacement(int row, int column, PuzzleObstacle kind)
+        { Row=row; Column=column; Kind=kind; }
+    }
+
     public sealed class PuzzleMove
     {
         public PuzzleSwapResult Result { get; }
@@ -17,9 +28,10 @@ namespace PandinhaX.Core
         public int Points { get; }
         public bool Shuffled { get; }
         public PuzzlePower? EarnedPower { get; }
+        public int ObstaclesDestroyed { get; }
         internal PuzzleMove(PuzzleSwapResult result, int removed = 0, int cascades = 0,
-            int points = 0, bool shuffled = false, PuzzlePower? earnedPower = null)
-        { Result = result; Removed = removed; Cascades = cascades; Points = points; Shuffled = shuffled; EarnedPower = earnedPower; }
+            int points = 0, bool shuffled = false, PuzzlePower? earnedPower = null, int obstaclesDestroyed = 0)
+        { Result = result; Removed = removed; Cascades = cascades; Points = points; Shuffled = shuffled; EarnedPower = earnedPower; ObstaclesDestroyed = obstaclesDestroyed; }
     }
 
     // Motor match-3 independente do Unity e da carteira. Coordenadas: linha 0 no topo.
@@ -28,6 +40,12 @@ namespace PandinhaX.Core
     {
         private readonly int[,] cells;
         private readonly Random random;
+        // Camadas fixas sobre as casas; não ocupam vagas nem impedem gravidade.
+        private readonly PuzzleObstacle[,] obstacles;
+        private readonly int[,] durability;
+        private readonly int[] fruitGoals = new int[9];
+        private readonly int[] collected = new int[9];
+        public int ObstaclesRemaining { get; private set; }
         // Estoque temporário da partida; não debita a carteira compartilhada.
         private readonly int[] powers = new int[6];
         private const int MaxPower = 99;
@@ -40,7 +58,9 @@ namespace PandinhaX.Core
         public PuzzleStatus Status { get; private set; }
 
         public PuzzleBoard(int seed, int rows = 8, int columns = 8, int fruitCount = 6,
-            int moves = 25, int targetScore = 1500)
+            int moves = 25, int targetScore = 1500,
+            IReadOnlyDictionary<PuzzleFruit,int> fruitTargets = null,
+            IEnumerable<PuzzleObstaclePlacement> placements = null)
         {
             if (rows < 4 || rows > 12 || columns < 4 || columns > 12 ||
                 fruitCount < 4 || fruitCount > 9 || moves < 1 || moves > 1000 ||
@@ -50,6 +70,26 @@ namespace PandinhaX.Core
             MovesLeft = moves; TargetScore = targetScore;
             random = new Random(seed);
             cells = new int[rows, columns];
+            obstacles = new PuzzleObstacle[rows, columns];
+            durability = new int[rows, columns];
+            if (fruitTargets != null)
+                foreach (var goal in fruitTargets)
+                {
+                    int i = (int)goal.Key;
+                    if (i < 0 || i >= FruitCount || goal.Value < 1 || goal.Value > 100000)
+                        throw new ArgumentOutOfRangeException(nameof(fruitTargets));
+                    fruitGoals[i] = goal.Value;
+                }
+            if (placements != null)
+                foreach (var p in placements)
+                {
+                    if (p == null || !Inside(p.Row,p.Column) || (int)p.Kind <= (int)PuzzleObstacle.None ||
+                        (int)p.Kind > (int)PuzzleObstacle.Mel || obstacles[p.Row,p.Column] != PuzzleObstacle.None)
+                        throw new ArgumentException("Posicionamento de obstáculo inválido ou duplicado.", nameof(placements));
+                    obstacles[p.Row,p.Column] = p.Kind;
+                    durability[p.Row,p.Column] = InitialDurability(p.Kind);
+                    ObstaclesRemaining++;
+                }
             // Cargas de demonstração para validar os poderes manuais; balanceamento provisório.
             powers[(int)PuzzlePower.MarteloBambu] = 1;
             powers[(int)PuzzlePower.PatadaPanda] = 1;
@@ -76,6 +116,80 @@ namespace PandinhaX.Core
             int i = (int)power;
             if (i < 0 || i >= powers.Length) throw new ArgumentOutOfRangeException(nameof(power));
             return powers[i];
+        }
+
+        public int FruitTarget(PuzzleFruit fruit) => fruitGoals[FruitIndex(fruit)];
+        public int FruitCollected(PuzzleFruit fruit) => collected[FruitIndex(fruit)];
+        private int FruitIndex(PuzzleFruit fruit)
+        {
+            int i=(int)fruit;
+            if(i<0 || i>=FruitCount) throw new ArgumentOutOfRangeException(nameof(fruit));
+            return i;
+        }
+
+        public PuzzleObstacle ObstacleAt(int row,int column)
+        {
+            if(!Inside(row,column)) throw new ArgumentOutOfRangeException();
+            return obstacles[row,column];
+        }
+
+        public int ObstacleDurability(int row,int column)
+        {
+            if(!Inside(row,column)) throw new ArgumentOutOfRangeException();
+            return durability[row,column];
+        }
+
+        private static int InitialDurability(PuzzleObstacle kind)
+        {
+            switch(kind)
+            {
+                case PuzzleObstacle.CaixaMadeira:
+                case PuzzleObstacle.CercaBambu:
+                case PuzzleObstacle.Mel: return 2;
+                case PuzzleObstacle.Pedra: return 3;
+                default: return 1;
+            }
+        }
+
+        public bool ObjectivesComplete
+        {
+            get
+            {
+                if(Score<TargetScore || ObstaclesRemaining!=0) return false;
+                for(int i=0;i<FruitCount;i++)
+                    if(collected[i]<fruitGoals[i]) return false;
+                return true;
+            }
+        }
+
+        // Uma camada recebe no máximo um dano por etapa de resolução.
+        // Madeira/bambu também recebem dano por vizinhança ortogonal.
+        // Pedra só recebe dano por efeito direto de poder, não por cascata.
+        private int DamageObstacles(HashSet<int> removed, bool directPower)
+        {
+            int destroyed=0;
+            for(int r=0;r<Rows;r++)
+                for(int c=0;c<Columns;c++)
+                {
+                    var kind=obstacles[r,c];
+                    if(kind==PuzzleObstacle.None) continue;
+                    bool hit=removed.Contains(r*Columns+c);
+                    if(!hit && (kind==PuzzleObstacle.CaixaMadeira || kind==PuzzleObstacle.CercaBambu))
+                    {
+                        hit=(r>0 && removed.Contains((r-1)*Columns+c))
+                            || (r+1<Rows && removed.Contains((r+1)*Columns+c))
+                            || (c>0 && removed.Contains(r*Columns+c-1))
+                            || (c+1<Columns && removed.Contains(r*Columns+c+1));
+                    }
+                    if(!hit || (kind==PuzzleObstacle.Pedra && !directPower)) continue;
+                    if(--durability[r,c]==0)
+                    {
+                        obstacles[r,c]=PuzzleObstacle.None;
+                        ObstaclesRemaining--;
+                        destroyed++;
+                    }
+                }
+            return destroyed;
         }
 
         private bool Inside(int r, int c) => r >= 0 && r < Rows && c >= 0 && c < Columns;
@@ -263,7 +377,7 @@ namespace PandinhaX.Core
                     return new PuzzleMove(PuzzleSwapResult.Accepted, shuffled:true);
             }
             powers[index]--;
-            return Resolve(targets, null);
+            return Resolve(targets, null, true);
         }
 
         private void Shuffle()
@@ -283,25 +397,31 @@ namespace PandinhaX.Core
             Generate();
         }
 
-        private PuzzleMove Resolve(HashSet<int> match, PuzzlePower? earned)
+        private PuzzleMove Resolve(HashSet<int> match, PuzzlePower? earned, bool directPower = false)
         {
-            int removed=0, cascades=0, points=0;
+            int removed=0, cascades=0, points=0, destroyed=0;
             bool shuffled=false;
             while(match.Count>0 && cascades<100)
             {
                 cascades++;
                 removed+=match.Count;
                 points+=match.Count*10*Math.Min(cascades,5);
-                foreach(int i in match) cells[i/Columns,i%Columns]=-1;
+                destroyed+=DamageObstacles(match,directPower && cascades==1);
+                foreach(int i in match)
+                {
+                    int r=i/Columns,c=i%Columns;
+                    collected[cells[r,c]]++;
+                    cells[r,c]=-1;
+                }
                 DropAndRefill();
                 match=Matches();
             }
             Score+=points;
             if(match.Count>0 || !TryFindMove(out _,out _,out _,out _))
             { Generate(); shuffled=true; }
-            if(Score>=TargetScore) Status=PuzzleStatus.Won;
+            if(ObjectivesComplete) Status=PuzzleStatus.Won;
             else if(MovesLeft==0) Status=PuzzleStatus.Lost;
-            return new PuzzleMove(PuzzleSwapResult.Accepted,removed,cascades,points,shuffled,earned);
+            return new PuzzleMove(PuzzleSwapResult.Accepted,removed,cascades,points,shuffled,earned,destroyed);
         }
     }
 }
