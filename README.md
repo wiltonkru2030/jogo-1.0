@@ -10,6 +10,7 @@ Interação por toque, moedas, itens, fome, sede, sono, higiene, alegria e saúd
 - [Inventário de arte e pendências](docs/ARTE-E-PENDENCIAS.md)
 - [Roteiro de implementação e testes](docs/ROADMAP.md)
 - [Fluxo de abertura, conta e configurações](docs/FLUXO-DE-ABERTURA-E-CONTA.md)
+- [Salvamento local: implementação inicial](docs/SALVAMENTO-LOCAL.md)
 - [Catálogo histórico das referências do Panda](docs/catalogo-panda.md)
 
 ## Estado verificado em 03/12/2026
@@ -27,3 +28,5 @@ Criar projeto Unity 2D na raiz sem sobrescrever arte. Definir versão LTS, orien
 ## Código antecipado
 - `Assets/PandinhaX/Scripts/Core/`: estado serializável do Panda, necessidades, simulação do tempo, sono e carinho.
 - `tests/CoreSmoke/`: verificações independentes, executar com `dotnet run --project tests/CoreSmoke/CoreSmoke.csproj` (SDK .NET 10). Ainda sem execução confirmada.
+
+- `GameSave`, `GameSession`, `LocalSaveStore` e adaptadores Unity: salvamento local e recuperação de backup, configurações persistentes e autosave. Integração de cena, validação Android e testes executados continuam pendentes.
