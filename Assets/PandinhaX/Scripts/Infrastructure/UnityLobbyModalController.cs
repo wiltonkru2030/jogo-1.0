@@ -71,6 +71,7 @@ namespace PandinhaX.Infrastructure
                 bool saved = saves.TrySave();
                 Close();
                 UnityGameAudio.Play(saved ? FeedbackCue.Reward : FeedbackCue.Error);
+                if (saved) UnityPandaAnimator.React(FeedbackCue.Reward);
                 if (feedback != null) feedback.text = saved ? "Presente coletado!" : saves.LastError;
             }
             else if (giftFeedback != null)
