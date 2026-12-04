@@ -76,14 +76,17 @@ namespace PandinhaX.Core
     // A persistência e a carteira serão integradas na próxima etapa.
     public sealed class PuzzleCampaign
     {
-        private readonly int[] bestStars=new int[PuzzleLevels.Count];
-        private readonly int[] bestScores=new int[PuzzleLevels.Count];
-        public int Unlocked { get; private set; }=1;
+        private readonly PuzzleProgressState progress;
+        private readonly EconomyService economy;
+        public int Unlocked => progress.Unlocked;
+        public PuzzleCampaign() : this(new PuzzleProgressState(), null) {}
+        public PuzzleCampaign(PuzzleProgressState progress, EconomyService economy)
+        { this.progress = progress ?? throw new ArgumentNullException(nameof(progress)); this.economy = economy; progress.Validate(); }
         public PuzzleLevel ActiveLevel { get; private set; }
         public PuzzleBoard ActiveBoard { get; private set; }
         private bool recorded;
-        public int Stars(int id) { PuzzleLevels.Get(id); return bestStars[id-1]; }
-        public int BestScore(int id) { PuzzleLevels.Get(id); return bestScores[id-1]; }
+        public int Stars(int id) { PuzzleLevels.Get(id); return progress.BestStars[id-1]; }
+        public int BestScore(int id) { PuzzleLevels.Get(id); return progress.BestScores[id-1]; }
         public bool TryStart(int id,int seed)
         {
             if(id<1 || id>Unlocked || id>PuzzleLevels.Count) return false;
@@ -92,13 +95,16 @@ namespace PandinhaX.Core
             recorded=false;
             return true;
         }
+        public bool Recorded => recorded;
         public bool RecordWin()
         {
             if(recorded || ActiveBoard==null || ActiveBoard.Status!=PuzzleStatus.Won) return false;
             int id=ActiveLevel.Id;
-            bestStars[id-1]=Math.Max(bestStars[id-1],ActiveLevel.Stars(ActiveBoard));
-            bestScores[id-1]=Math.Max(bestScores[id-1],ActiveBoard.Score);
-            Unlocked=Math.Min(PuzzleLevels.Count,Math.Max(Unlocked,id+1));
+            bool first = progress.BestStars[id-1] == 0;
+            if (first && economy != null && !economy.Grant(30 + 2 * id, 0)) return false;
+            progress.BestStars[id-1]=Math.Max(progress.BestStars[id-1],ActiveLevel.Stars(ActiveBoard));
+            progress.BestScores[id-1]=Math.Max(progress.BestScores[id-1],ActiveBoard.Score);
+            progress.Unlocked=Math.Min(PuzzleLevels.Count,Math.Max(Unlocked,id+1));
             recorded=true;
             return true;
         }
