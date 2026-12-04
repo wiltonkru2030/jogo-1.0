@@ -66,6 +66,7 @@ internal static class Program
         NavigationSmoke.Run();
         ItemPresentationSmoke.Run();
         AudioPolicySmoke.Run();
+        ReactionSmoke.Run();
         PuzzleSmoke.Run();
     }
 }
