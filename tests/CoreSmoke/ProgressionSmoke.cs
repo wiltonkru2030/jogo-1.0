@@ -55,7 +55,7 @@ internal static class ProgressionSmoke
         legacy.Inventory.Add("ninja", 1);
         legacy.EquippedOutfit = "ninja";
         legacy.Validate();
-        Check(legacy.Version == 3 && legacy.Wallet.Coins == 88 && legacy.EquippedOutfit == "ninja" &&
+        Check(legacy.Version == GameSave.CurrentVersion && legacy.Wallet.Coins == 88 && legacy.EquippedOutfit == "ninja" &&
             legacy.Progression.TotalXp == 0, "Migração v2 preservou progresso.");
         legacy.EquippedOutfit = "apple";
         legacy.Validate();
