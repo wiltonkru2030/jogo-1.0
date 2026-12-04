@@ -59,3 +59,6 @@ Código dos painéis reutilizáveis, filtros, paginação, compra, uso por ambie
 
 ### Atualização: configurações e recompensas visuais
 Gerador monta ajustes, Minha conta (visitante), ajuda, aviso de privacidade de desenvolvimento, missões, conquistas e calendário completo. Preferências persistentes, sem serviços reais de áudio/vibração/qualidade ainda; login SuperDB e tutorial interativo pendentes. Novos testes de ciclo e modal manual. Ver [documentação](CONFIGURACOES-E-RECOMPENSAS-VISUAIS.md). Próxima etapa: áudio, efeitos e vibração com aplicação de preferências, depois animações/VFX.
+
+### Atualização: áudio global e vibração
+Serviço Unity com música e efeitos separados, síntese provisória, preferências persistentes, eventos de cuidado/compra/prêmio/evolução, vibração opcional e pausa em segundo plano. Gerador atualizado. Validação Unity/Android pendente; voz/microfone e qualidade gráfica efetiva continuam pendentes. Ver [AUDIO-E-VIBRACAO](AUDIO-E-VIBRACAO.md). Próxima etapa: animações e VFX.
