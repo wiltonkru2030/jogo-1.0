@@ -42,13 +42,14 @@ internal static class SaveSmoke
             first.Save.Inventory.Add("astronauta", 1);
             first.Save.EquippedOutfit = "astronauta";
             first.Save.Progression.TotalXp = 75;
+            new RewardService(first.Save).ClaimGift(Start);
             first.Save.Wallet.Coins = 137;
             first.Save.Inventory.Add("bamboo", 4);
             store.Save(first.Save);
             var restored = store.Load(Start);
             Check(restored.Source == SaveLoadSource.Primary && restored.Save.Panda.Energy == 42f
                 && restored.Save.Settings.MusicVolume == 0.3f && restored.Save.WelcomeCompleted
-                && restored.Save.Progression.TotalXp == 75 && restored.Save.EquippedOutfit == "astronauta"
+                && restored.Save.Rewards.LastGiftDay == Start / 86400L && restored.Save.Progression.TotalXp == 75 && restored.Save.EquippedOutfit == "astronauta"
                 && restored.Save.Wallet.Coins == 137 && restored.Save.Inventory.QuantityOf("bamboo") == 4, "Restauração incompleta.");
 
             first.Save.Panda.Energy = 51f;
