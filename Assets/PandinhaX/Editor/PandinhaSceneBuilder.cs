@@ -159,6 +159,13 @@ namespace PandinhaX.EditorTools
                 UnityEventTools.AddStringPersistentListener(button.onClick, rooms.SelectRoom, roomAssets[i].id);
             }
 
+            var itemArt = new ItemCatalog().All.Where(x => ItemPresentation.SpritePath(x) != null)
+                .Select(x => new ItemArtBinding { id = x.Id, sprite = Import(ItemPresentation.SpritePath(x), true) }).ToArray();
+            MakeButton(c, "Shop", "Loja", .025f, .69f, .19f, .80f, modals.OpenShop);
+            MakeButton(c, "Inventory", "Meus itens", .025f, .57f, .19f, .68f, modals.OpenInventory);
+            var shopPanel = BuildItemPanel(safe.transform, true, save, opening, modals, itemArt);
+            var inventoryPanel = BuildItemPanel(safe.transform, false, save, opening, modals, itemArt);
+
             var gift = Panel(safe.transform, "Daily gift", new Color32(53,48,53,175));
             var giftCard = Box(gift.transform, "Gift card", .27f, .17f, .73f, .83f);
             AddColor(giftCard, Cream);
@@ -190,10 +197,15 @@ namespace PandinhaX.EditorTools
             Bind(modals, "opening", opening, "saves", save, "lobbyControls", controlsGroup,
                 "giftDescription", giftDescription, "feedback", feedback, "collectGiftButton", collect);
             var ms = new SerializedObject(modals);
-            list = ms.FindProperty("panels"); list.arraySize = 1;
+            list = ms.FindProperty("panels"); list.arraySize = 3;
             list.GetArrayElementAtIndex(0).FindPropertyRelative("id").intValue = (int)LobbyModal.DailyGift;
             list.GetArrayElementAtIndex(0).FindPropertyRelative("panel").objectReferenceValue = gift;
+            list.GetArrayElementAtIndex(1).FindPropertyRelative("id").intValue = (int)LobbyModal.Shop;
+            list.GetArrayElementAtIndex(1).FindPropertyRelative("panel").objectReferenceValue = shopPanel;
+            list.GetArrayElementAtIndex(2).FindPropertyRelative("id").intValue = (int)LobbyModal.Inventory;
+            list.GetArrayElementAtIndex(2).FindPropertyRelative("panel").objectReferenceValue = inventoryPanel;
             ms.ApplyModifiedPropertiesWithoutUndo();
+            shopPanel.SetActive(false); inventoryPanel.SetActive(false);
             loading.SetActive(false); welcome.SetActive(false); error.SetActive(false); lobby.SetActive(false); gift.SetActive(false);
 
             PlayerSettings.productName = "Pandinha X";
@@ -207,6 +219,72 @@ namespace PandinhaX.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("Pandinha X: cena inicial gerada. Valide no Play Mode e no Android.");
+        }
+
+        private static GameObject BuildItemPanel(Transform parent, bool shop, UnitySaveController saves,
+            UnityOpeningController opening, UnityLobbyModalController modals, ItemArtBinding[] art)
+        {
+            var overlay = Panel(parent, shop ? "Shop panel" : "Inventory panel", new Color32(53,48,53,190));
+            overlay.GetComponent<Image>().raycastTarget = true;
+            var panel = Box(overlay.transform, "Content", .075f, .06f, .925f, .94f);
+            AddColor(panel, Cream);
+            var controller = overlay.AddComponent<UnityItemPanel>();
+            var t = Label(panel.transform, "Title", shop ? "Loja" : "Inventário", .025f, .88f, .43f, .99f, 48, Dark);
+            var wallet = Label(panel.transform, "Wallet", "", .43f, .88f, .85f, .99f, 30, Dark);
+            MakeButton(panel.transform, "Close", "Fechar", .86f, .90f, .98f, .98f, modals.Close);
+            string[] tabs = {"Todos", "Alimentos", "Bebidas", "Higiene", "Brinquedos", "Roupas"};
+            UnityAction[] actions = {controller.FilterAll, controller.FilterFood, controller.FilterDrink,
+                controller.FilterHygiene, controller.FilterToy, controller.FilterOutfit};
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                float x = .025f + i * .16f;
+                MakeButton(panel.transform, tabs[i], tabs[i], x, .795f, x + .15f, .875f, actions[i]);
+            }
+            var cards = new ItemCardBinding[6];
+            for (int i = 0; i < cards.Length; i++)
+            {
+                float x = .025f + i % 3 * .32f;
+                float y = .16f + (1 - i / 3) * .31f;
+                var card = Box(panel.transform, "Item " + i, x, y, x + .30f, y + .295f);
+                AddColor(card, Color.white);
+                var image = ImageAt(card.transform, "Art", null, .02f, .23f, .42f, .92f);
+                var name = Label(card.transform, "Name", "", .43f, .70f, .98f, .98f, 32, Dark);
+                var details = Label(card.transform, "Details", "", .43f, .30f, .98f, .69f, 25, Dark);
+                var action = MakeButton(card.transform, "Action", "", .05f, .04f, .95f, .25f, null);
+                cards[i] = new ItemCardBinding { root = card, image = image, title = name, details = details,
+                    action = action, actionLabel = action.GetComponentInChildren<Text>() };
+            }
+            var previous = MakeButton(panel.transform, "Previous", "‹", .025f, .035f, .10f, .125f, controller.Previous);
+            var next = MakeButton(panel.transform, "Next", "›", .32f, .035f, .395f, .125f, controller.Next);
+            var pageLabel = Label(panel.transform, "Page", "", .105f, .035f, .315f, .125f, 26, Dark);
+            var feedback = Label(panel.transform, "Feedback", "", .41f, .025f, shop ? .98f : .76f, .14f, 26, Dark);
+            if (!shop)
+                MakeButton(panel.transform, "Default outfit", "Sem traje", .77f, .035f, .98f, .125f, controller.RemoveOutfit);
+            Bind(controller, "saves", saves, "opening", opening, "title", t, "wallet", wallet,
+                "pageLabel", pageLabel, "feedback", feedback, "previous", previous, "next", next);
+            var so = new SerializedObject(controller);
+            so.FindProperty("shop").boolValue = shop;
+            var list = so.FindProperty("art");
+            list.arraySize = art.Length;
+            for (int i = 0; i < art.Length; i++)
+            {
+                var entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("id").stringValue = art[i].id;
+                entry.FindPropertyRelative("sprite").objectReferenceValue = art[i].sprite;
+            }
+            list = so.FindProperty("cards"); list.arraySize = cards.Length;
+            for (int i = 0; i < cards.Length; i++)
+            {
+                var entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("root").objectReferenceValue = cards[i].root;
+                entry.FindPropertyRelative("image").objectReferenceValue = cards[i].image;
+                entry.FindPropertyRelative("title").objectReferenceValue = cards[i].title;
+                entry.FindPropertyRelative("details").objectReferenceValue = cards[i].details;
+                entry.FindPropertyRelative("action").objectReferenceValue = cards[i].action;
+                entry.FindPropertyRelative("actionLabel").objectReferenceValue = cards[i].actionLabel;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return overlay;
         }
 
         private static Sprite Import(string path, bool alpha)
