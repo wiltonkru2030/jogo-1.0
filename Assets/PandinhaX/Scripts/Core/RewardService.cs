@@ -55,6 +55,25 @@ namespace PandinhaX.Core
         public int NextGiftCoins { get { return GiftCoins[State.GiftsCollectedInCycle]; } }
         public int NextGiftGems { get { return NextGiftDay == 7 ? 2 : 0; } }
 
+        public int GiftCoinsForDay(int day)
+        {
+            if (day < 1 || day > GiftCoins.Length) throw new ArgumentOutOfRangeException(nameof(day));
+            return GiftCoins[day - 1];
+        }
+
+        public int GiftGemsForDay(int day)
+        {
+            if (day < 1 || day > GiftCoins.Length) throw new ArgumentOutOfRangeException(nameof(day));
+            return day == GiftCoins.Length ? 2 : 0;
+        }
+
+        // Após a sétima coleta, mostrar ciclo completo até o próximo dia.
+        public int CalendarCollectedDays(long now)
+        {
+            if (!Refresh(now)) return State.GiftsCollectedInCycle;
+            return State.GiftsCollectedInCycle == 0 && State.LastGiftDay == State.ObservedDay ? 7 : State.GiftsCollectedInCycle;
+        }
+
         // Dia UTC; não depende do fuso configurado no dispositivo.
         // Não volta a uma data anterior nem renova missão ao atrasar o relógio.
         public bool Refresh(long now)
