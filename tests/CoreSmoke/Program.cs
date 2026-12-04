@@ -60,5 +60,6 @@ internal static class Program
         Console.WriteLine("Pandinha X: verificações do núcleo concluídas.");
         SaveSmoke.Run();
         EconomySmoke.Run();
+        CatalogSmoke.Run();
     }
 }
