@@ -6,7 +6,8 @@ namespace PandinhaX.Core
     // IDs estáveis: as primeiras seis frutas são usadas na dificuldade inicial.
     public enum PuzzleFruit { Maca, Banana, Uva, Laranja, Pera, Morango, Melancia, Abacaxi, Pessego }
     public enum PuzzleStatus { Playing, Won, Lost }
-    public enum PuzzleSwapResult { Accepted, InvalidPosition, NotAdjacent, NoMatch, Finished }
+    public enum PuzzleSwapResult { Accepted, InvalidPosition, NotAdjacent, NoMatch, Finished, InvalidPower, NoPower }
+    public enum PuzzlePower { MarteloBambu, PatadaPanda, FrutaArcoIris, FogueteBambu, CocoExplosivo, FuracaoBambu }
 
     public sealed class PuzzleMove
     {
@@ -15,9 +16,10 @@ namespace PandinhaX.Core
         public int Cascades { get; }
         public int Points { get; }
         public bool Shuffled { get; }
+        public PuzzlePower? EarnedPower { get; }
         internal PuzzleMove(PuzzleSwapResult result, int removed = 0, int cascades = 0,
-            int points = 0, bool shuffled = false)
-        { Result = result; Removed = removed; Cascades = cascades; Points = points; Shuffled = shuffled; }
+            int points = 0, bool shuffled = false, PuzzlePower? earnedPower = null)
+        { Result = result; Removed = removed; Cascades = cascades; Points = points; Shuffled = shuffled; EarnedPower = earnedPower; }
     }
 
     // Motor match-3 independente do Unity e da carteira. Coordenadas: linha 0 no topo.
@@ -26,6 +28,9 @@ namespace PandinhaX.Core
     {
         private readonly int[,] cells;
         private readonly Random random;
+        // Estoque temporário da partida; não debita a carteira compartilhada.
+        private readonly int[] powers = new int[6];
+        private const int MaxPower = 99;
         public int Rows { get; }
         public int Columns { get; }
         public int FruitCount { get; }
@@ -45,6 +50,10 @@ namespace PandinhaX.Core
             MovesLeft = moves; TargetScore = targetScore;
             random = new Random(seed);
             cells = new int[rows, columns];
+            // Cargas de demonstração para validar os poderes manuais; balanceamento provisório.
+            powers[(int)PuzzlePower.MarteloBambu] = 1;
+            powers[(int)PuzzlePower.PatadaPanda] = 1;
+            powers[(int)PuzzlePower.FuracaoBambu] = 1;
             Generate();
         }
 
@@ -60,6 +69,13 @@ namespace PandinhaX.Core
             for (int r = 0; r < Rows; r++)
                 for (int c = 0; c < Columns; c++) copy[r, c] = (PuzzleFruit)cells[r, c];
             return copy;
+        }
+
+        public int PowerCount(PuzzlePower power)
+        {
+            int i = (int)power;
+            if (i < 0 || i >= powers.Length) throw new ArgumentOutOfRangeException(nameof(power));
+            return powers[i];
         }
 
         private bool Inside(int r, int c) => r >= 0 && r < Rows && c >= 0 && c < Columns;
@@ -150,6 +166,43 @@ namespace PandinhaX.Core
             }
         }
 
+        // Premia uma carga por troca: 5 em linha > cruzamento L/T > 4 em linha.
+        // Cascatas aumentam a pontuação, mas não geram cargas adicionais.
+        private PuzzlePower? DetectPower()
+        {
+            var horizontal = new HashSet<int>();
+            var vertical = new HashSet<int>();
+            int longest = 0;
+            for (int r=0; r<Rows; r++)
+                for (int c=0; c<Columns;)
+                {
+                    int end=c+1;
+                    while(end<Columns && cells[r,end]==cells[r,c]) end++;
+                    if(end-c>=3)
+                    {
+                        longest=Math.Max(longest,end-c);
+                        for(int i=c;i<end;i++) horizontal.Add(r*Columns+i);
+                    }
+                    c=end;
+                }
+            for (int c=0; c<Columns; c++)
+                for (int r=0; r<Rows;)
+                {
+                    int end=r+1;
+                    while(end<Rows && cells[end,c]==cells[r,c]) end++;
+                    if(end-r>=3)
+                    {
+                        longest=Math.Max(longest,end-r);
+                        for(int i=r;i<end;i++) vertical.Add(i*Columns+c);
+                    }
+                    r=end;
+                }
+            if(longest>=5) return PuzzlePower.FrutaArcoIris;
+            if(horizontal.Overlaps(vertical)) return PuzzlePower.CocoExplosivo;
+            if(longest>=4) return PuzzlePower.FogueteBambu;
+            return null;
+        }
+
         public PuzzleMove TrySwap(int ar, int ac, int br, int bc)
         {
             if (Status != PuzzleStatus.Playing) return new PuzzleMove(PuzzleSwapResult.Finished);
@@ -158,25 +211,97 @@ namespace PandinhaX.Core
             if (!MakesMatch(ar,ac,br,bc)) return new PuzzleMove(PuzzleSwapResult.NoMatch);
             Swap(ar,ac,br,bc);
             MovesLeft--;
-            int removed = 0, cascades = 0, points = 0;
-            bool shuffled = false;
-            var match = Matches();
-            // Limite protege o tempo de execução; se atingido, estabiliza sem pontuar o descarte.
-            while (match.Count > 0 && cascades < 100)
+            var earned = DetectPower();
+            if (earned.HasValue)
+            {
+                int i=(int)earned.Value;
+                if (powers[i]<MaxPower) powers[i]++;
+                else earned=null;
+            }
+            return Resolve(Matches(), earned);
+        }
+
+        // Poderes consomem uma carga, não um movimento. A UI informa apenas alvo e orientação.
+        public PuzzleMove TryUsePower(PuzzlePower power, int row, int column, bool vertical = false)
+        {
+            if (Status != PuzzleStatus.Playing) return new PuzzleMove(PuzzleSwapResult.Finished);
+            int index=(int)power;
+            if (index<0 || index>=powers.Length) return new PuzzleMove(PuzzleSwapResult.InvalidPower);
+            if (power!=PuzzlePower.FuracaoBambu && !Inside(row,column))
+                return new PuzzleMove(PuzzleSwapResult.InvalidPosition);
+            if (powers[index]==0) return new PuzzleMove(PuzzleSwapResult.NoPower);
+            var targets=new HashSet<int>();
+            switch(power)
+            {
+                case PuzzlePower.MarteloBambu: targets.Add(row*Columns+column); break;
+                case PuzzlePower.PatadaPanda:
+                    for(int r=row-1;r<=row+1;r++)
+                        for(int c=column-1;c<=column+1;c++)
+                            if(Inside(r,c)) targets.Add(r*Columns+c);
+                    break;
+                case PuzzlePower.FrutaArcoIris:
+                    int fruit=cells[row,column];
+                    for(int r=0;r<Rows;r++)
+                        for(int c=0;c<Columns;c++)
+                            if(cells[r,c]==fruit) targets.Add(r*Columns+c);
+                    break;
+                case PuzzlePower.FogueteBambu:
+                    if(vertical) for(int r=0;r<Rows;r++) targets.Add(r*Columns+column);
+                    else for(int c=0;c<Columns;c++) targets.Add(row*Columns+c);
+                    break;
+                case PuzzlePower.CocoExplosivo:
+                    // Explosão em cruz de alcance 2, distinta da patada 3x3.
+                    for(int d=-2;d<=2;d++)
+                    {
+                        if(Inside(row+d,column)) targets.Add((row+d)*Columns+column);
+                        if(Inside(row,column+d)) targets.Add(row*Columns+column+d);
+                    }
+                    break;
+                case PuzzlePower.FuracaoBambu:
+                    powers[index]--;
+                    Shuffle();
+                    return new PuzzleMove(PuzzleSwapResult.Accepted, shuffled:true);
+            }
+            powers[index]--;
+            return Resolve(targets, null);
+        }
+
+        private void Shuffle()
+        {
+            var pool=new int[Rows*Columns];
+            for(int i=0;i<pool.Length;i++) pool[i]=cells[i/Columns,i%Columns];
+            for(int attempt=0;attempt<128;attempt++)
+            {
+                for(int i=pool.Length-1;i>0;i--)
+                {
+                    int j=random.Next(i+1), value=pool[i]; pool[i]=pool[j]; pool[j]=value;
+                }
+                for(int i=0;i<pool.Length;i++) cells[i/Columns,i%Columns]=pool[i];
+                if(Matches().Count==0 && TryFindMove(out _,out _,out _,out _)) return;
+            }
+            // Se não for possível preservar a distribuição, regenera sem pontuação.
+            Generate();
+        }
+
+        private PuzzleMove Resolve(HashSet<int> match, PuzzlePower? earned)
+        {
+            int removed=0, cascades=0, points=0;
+            bool shuffled=false;
+            while(match.Count>0 && cascades<100)
             {
                 cascades++;
-                removed += match.Count;
-                points += match.Count * 10 * Math.Min(cascades, 5);
-                foreach (int i in match) cells[i / Columns,i % Columns] = -1;
+                removed+=match.Count;
+                points+=match.Count*10*Math.Min(cascades,5);
+                foreach(int i in match) cells[i/Columns,i%Columns]=-1;
                 DropAndRefill();
-                match = Matches();
+                match=Matches();
             }
-            Score += points;
-            if (match.Count > 0 || !TryFindMove(out _,out _,out _,out _))
-            { Generate(); shuffled = true; }
-            if (Score >= TargetScore) Status = PuzzleStatus.Won;
-            else if (MovesLeft == 0) Status = PuzzleStatus.Lost;
-            return new PuzzleMove(PuzzleSwapResult.Accepted, removed, cascades, points, shuffled);
+            Score+=points;
+            if(match.Count>0 || !TryFindMove(out _,out _,out _,out _))
+            { Generate(); shuffled=true; }
+            if(Score>=TargetScore) Status=PuzzleStatus.Won;
+            else if(MovesLeft==0) Status=PuzzleStatus.Lost;
+            return new PuzzleMove(PuzzleSwapResult.Accepted,removed,cascades,points,shuffled,earned);
         }
     }
 }
