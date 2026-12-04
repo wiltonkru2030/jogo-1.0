@@ -31,13 +31,14 @@ namespace PandinhaX.Core
     [Serializable]
     public sealed class GameSave
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
         // Sem valor padrão: versões ausentes devem ser rejeitadas pelo codec.
         public int Version;
         public PandaState Panda;
         public GameSettings Settings;
         public InventoryState Inventory;
         public WalletState Wallet;
+        public ProgressionState Progression;
         public bool WelcomeCompleted;
         public bool TutorialCompleted;
         public string CurrentRoom;
@@ -51,6 +52,7 @@ namespace PandinhaX.Core
                 Settings = new GameSettings(),
                 Inventory = InventoryState.Starter(),
                 Wallet = new WalletState(),
+                Progression = new ProgressionState(),
                 CurrentRoom = "living_room",
                 EquippedOutfit = "default"
             };
@@ -66,22 +68,30 @@ namespace PandinhaX.Core
             {
                 Inventory = InventoryState.Starter();
                 Wallet = new WalletState();
+                Version = 2;
+            }
+            if (Version == 2)
+            {
+                Progression = new ProgressionState();
                 Version = CurrentVersion;
             }
-            if (Version != CurrentVersion || Panda == null || Settings == null || Inventory == null || Wallet == null ||
+            if (Version != CurrentVersion || Panda == null || Settings == null || Inventory == null || Wallet == null || Progression == null ||
                 Panda.Version != PandaState.CurrentVersion || Panda.LastUpdatedUnixSeconds <= 0)
                 throw new SaveDataException("Estrutura de progresso inválida.");
             Panda.Normalize();
             Settings.Normalize();
             Inventory.Validate();
             Wallet.Validate();
+            Progression.Validate();
             switch (CurrentRoom)
             {
                 case "living_room": case "kitchen": case "bathroom": case "bedroom": case "wardrobe":
                     break;
                 default: CurrentRoom = "living_room"; break;
             }
-            if (string.IsNullOrWhiteSpace(EquippedOutfit)) EquippedOutfit = "default";
+            if (EquippedOutfit != WardrobeService.DefaultOutfit &&
+                !new WardrobeService(this, new ItemCatalog()).Owns(EquippedOutfit))
+                EquippedOutfit = WardrobeService.DefaultOutfit;
         }
     }
 
