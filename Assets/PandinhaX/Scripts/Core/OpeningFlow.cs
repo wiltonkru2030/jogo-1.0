@@ -3,7 +3,7 @@ using System;
 namespace PandinhaX.Core
 {
     public enum OpeningScreen { Splash, Loading, Welcome, Lobby, Error }
-    public enum LobbyModal { None, DailyGift, Settings, Account, Inventory, Shop, Missions, Achievements, Help, Privacy }
+    public enum LobbyModal { None, DailyGift, Settings, Account, Inventory, Shop, Missions, Achievements, Help, Privacy, Puzzle }
     public enum LoadingStage { RestoreSave, PrepareLobby, Ready }
 
     // Estado de interface independente da engine. Progresso indica etapas
@@ -68,7 +68,7 @@ namespace PandinhaX.Core
         public bool TryShowDailyGift(long now, bool tutorialActive)
         {
             if (Screen != OpeningScreen.Lobby || Modal != LobbyModal.None || tutorialActive ||
-                dailyPromptShown || session == null || !session.Rewards.IsGiftAvailable(now)) return false;
+                dailyPromptShown || session == null || session.Tutorial.Active || !session.Rewards.IsGiftAvailable(now)) return false;
             dailyPromptShown = true;
             Modal = LobbyModal.DailyGift;
             return true;
