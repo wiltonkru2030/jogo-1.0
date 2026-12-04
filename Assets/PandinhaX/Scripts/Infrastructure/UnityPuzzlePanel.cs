@@ -53,9 +53,9 @@ namespace PandinhaX.Infrastructure
             }
             if (Campaign == null) return;
             if (Board == null) StartLevel(Campaign.Unlocked);
-            else { level = Campaign.ActiveLevel.Id; ClearSelection(); Refresh(); }
+            else { level = Campaign.ActiveLevel.Id; ClearSelection(); ResetFruitVisuals(); Refresh(); }
         }
-        private void LateUpdate() { if (Board != null) Resize(); }
+        private void LateUpdate() { if (!swapping && Board != null) Resize(); }
         private void Resize()
         {
             if (grid == null || Board == null) return;
@@ -165,21 +165,111 @@ namespace PandinhaX.Infrastructure
             if(movingB!=null)movingB.anchoredPosition=originB;
             movingA=movingB=null;swapping=false;
         }
-        private void OnDisable() { StopAllCoroutines();ResetSwap(); }
+        private void OnDisable() { StopAllCoroutines(); ResetSwap(); ResetFruitVisuals(); }
 
         private void Resolve(PuzzleMove move)
         {
             ClearSelection();
-            if (move.Result!=PuzzleSwapResult.Accepted) { feedback.text="Essa troca não forma uma combinação."; UnityGameAudio.Play(FeedbackCue.Error); }
-            else
+            if (move.Result!=PuzzleSwapResult.Accepted)
             {
-                feedback.text="+"+move.Points+" pontos"+(move.Shuffled?" · Tabuleiro reorganizado":"");
-                UnityGameAudio.Play(FeedbackCue.Play);
-                if (Board.Status==PuzzleStatus.Won) FinishWin();
-                else if (Board.Status==PuzzleStatus.Lost) feedback.text="Fim dos movimentos. Tente novamente!";
+                feedback.text="Essa troca não forma uma combinação.";
+                UnityGameAudio.Play(FeedbackCue.Error);
+                Refresh();
+                return;
             }
+            // Registra a vitória antes de qualquer espera visual: fechar o modal
+            // durante a animação não perde o prêmio nem repete a transação.
+            if (Board.Status==PuzzleStatus.Won) FinishWin();
+            string finalMessage=Board.Status==PuzzleStatus.Won ? feedback.text :
+                Board.Status==PuzzleStatus.Lost ? "Fim dos movimentos. Tente novamente!" :
+                "+"+move.Points+" pontos"+(move.Shuffled?" · Tabuleiro reorganizado":"");
+            if(move.Frames.Count==0) { feedback.text=finalMessage; Refresh(); return; }
+            StartCoroutine(AnimateCascades(move, finalMessage));
+        }
+
+        private IEnumerator AnimateCascades(PuzzleMove move,string finalMessage)
+        {
+            swapping=true;
+            foreach(var cell in cells) cell.button.interactable=false;
+            foreach(var button in powers) button.interactable=false;
+            next.interactable=false;retry.interactable=false;
+            int step=0;
+            foreach(var frame in move.Frames)
+            {
+                step++;
+                for(int r=0;r<frame.Rows;r++)
+                    for(int c=0;c<frame.Columns;c++)
+                    {
+                        var image=cells[r*frame.Columns+c].fruit;
+                        image.sprite=fruits[(int)frame.Before(r,c)];
+                        image.rectTransform.anchoredPosition=Vector2.zero;
+                        image.rectTransform.localScale=Vector3.one;
+                        image.color=Color.white;
+                    }
+                feedback.text=(step>1?"Combo x"+step+" · ":"")+"+"+frame.Points+" pontos";
+                UnityGameAudio.Play(FeedbackCue.Play);
+                float t=0;
+                while(t<.13f)
+                {
+                    t+=Time.unscaledDeltaTime;
+                    float f=Mathf.Clamp01(t/.13f);
+                    for(int r=0;r<frame.Rows;r++)
+                        for(int c=0;c<frame.Columns;c++)
+                            if(frame.Removed(r,c))
+                            {
+                                var image=cells[r*frame.Columns+c].fruit;
+                                image.color=new Color(1,1,1,1-f);
+                                image.rectTransform.localScale=Vector3.one*(1+.18f*Mathf.Sin(f*Mathf.PI));
+                            }
+                    yield return null;
+                }
+                float pitch=grid.cellSize.y+grid.spacing.y;
+                int maxDrop=0;
+                for(int r=0;r<frame.Rows;r++)
+                    for(int c=0;c<frame.Columns;c++)
+                    {
+                        var image=cells[r*frame.Columns+c].fruit;
+                        int distance=frame.DropDistance(r,c);
+                        maxDrop=Mathf.Max(maxDrop,distance);
+                        image.sprite=fruits[(int)frame.After(r,c)];
+                        image.rectTransform.localScale=Vector3.one;
+                        image.color=Color.white;
+                        image.rectTransform.anchoredPosition=new Vector2(0,pitch*distance);
+                    }
+                float duration=Mathf.Min(.42f,.16f+.035f*maxDrop);
+                t=0;
+                while(t<duration)
+                {
+                    t+=Time.unscaledDeltaTime;
+                    float f=Mathf.Clamp01(t/duration);
+                    // Aceleração da gravidade: chega ao destino sem atravessar casas.
+                    float remaining=1-f*f;
+                    for(int r=0;r<frame.Rows;r++)
+                        for(int c=0;c<frame.Columns;c++)
+                            cells[r*frame.Columns+c].fruit.rectTransform.anchoredPosition=
+                                new Vector2(0,pitch*frame.DropDistance(r,c)*remaining);
+                    yield return null;
+                }
+                ResetFruitVisuals();
+            }
+            // O snapshot final inclui eventual reorganização por falta de jogadas.
+            swapping=false;
+            feedback.text=finalMessage;
             Refresh();
         }
+
+        private void ResetFruitVisuals()
+        {
+            if(cells==null)return;
+            foreach(var cell in cells)
+            {
+                if(cell==null||cell.fruit==null)continue;
+                cell.fruit.rectTransform.anchoredPosition=Vector2.zero;
+                cell.fruit.rectTransform.localScale=Vector3.one;
+                cell.fruit.color=Color.white;
+            }
+        }
+
         private void FinishWin()
         {
             if (!Campaign.Recorded && !Campaign.RecordWin())
