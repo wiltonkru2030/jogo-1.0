@@ -10,6 +10,7 @@ Interação por toque, moedas, itens, fome, sede, sono, higiene, alegria e saúd
 - [Inventário de arte e pendências](docs/ARTE-E-PENDENCIAS.md)
 - [Roteiro de implementação e testes](docs/ROADMAP.md)
 - [Fluxo de abertura, conta e configurações](docs/FLUXO-DE-ABERTURA-E-CONTA.md)
+- [Navegação e abertura: implementação inicial](docs/NAVEGACAO-E-ABERTURA.md)
 - [Recompensas, missões e conquistas](docs/RECOMPENSAS-MISSOES-E-CONQUISTAS.md)
 - [Guarda-roupa, níveis e experiência](docs/GUARDA-ROUPA-E-PROGRESSAO.md)
 - [Backend SuperDB PandaX](docs/SUPERDB-PANDAX.md)
@@ -46,3 +47,5 @@ Backend escolhido: SuperDB PandaX para autenticação e sincronização futura, 
 - `WardrobeService` e `ProgressionService`: trajes, seleção persistente, XP, níveis e recompensas; save v3. Integração visual e Android pendentes.
 
 - `RewardService` e `RewardState`: calendário de 7 coletas, 5 missões diárias, 7 conquistas permanentes e save v4. UI e validação Unity pendentes.
+
+- `NavigationService`, `OpeningFlow` e controladores Unity: cinco ambientes, fluxo de abertura e modais. Cenas e referências de sprites ainda não montadas.
