@@ -1,0 +1,82 @@
+name: Incorporar recortes revisados
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/incorporar-recortes.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: incorporar-recortes
+  cancel-in-progress: false
+jobs:
+  aplicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: revisao-recortes
+          run-id: 47250706249
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recortes-revisados
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow==11.3.0 numpy==2.2.6
+      - name: Validar e aplicar apenas os 12 recortes revisados
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import os, hashlib, subprocess
+          from PIL import Image
+          manifest = """
+          9ba1980bc57d3fbe8b3efdd98f795dd2806e36a1939afd2c12c935c9d95b80a5 3cce1790848176c2b55cf7337bcbaac3b7364651 Food/brocolis.png
+          c3012d82e2e52b156ef7a7b21dd54eac4a970effbeaa1f01df7b329a25ec96c7 687ca73edf3936caf575c4afb8c01f5785442d1c Food/donut_rosa.png
+          4b4fc304613b2be8486832f05656929441e389924abe478df8375ada9b872eb6 91d1eb3aafd70dd1f14b53d75a719650f2e6be94 Hygiene/esponja.png
+          200ded549c13ef0bd878ca4138a4ce645abacf2215713181c1940833c49d93d0 c2a68319fcbab4dbacdf67f1ba1fbf76eea01b9c Hygiene/espuma_de_banho.png
+          ba18d212a7aa94304ed56c978e6e7c428772d811bd42632b9ea53a394799d865 0e2b96df669ae5652fad98a45a0e52a8ce3ac0c1 Hygiene/sabonete.png
+          a9c1cbb64aa03533f7042a443c7857adb96084e39248cffffa6b478321de8d22 2596d05597a5ae4696f44ec02c1be3023dd75b59 Hygiene/secador_de_pelos.png
+          601d7cfc59d12f7ed655dbaabe7f3abddbbe8b477502d75adf7423fb2e33772f 8fdf5f191475b485ae16c412f22493b37af993d2 Hygiene/shampoo.png
+          6ded6aaec8666b592826fdb9884421fbd242c6fddc71b8225aa3b928881fef02 3978f7d6125bcfa69a241f5ad7927628a68e6d8c Hygiene/toalha.png
+          ad643f2e4c3430f5d8329ed4b20b8eb603d3735d234bf41e8c12d11961800497 6872af4e6bd48f703c5b737dbe4df03d2dccdf3d Toys/controle_de_videogame.png
+          a95db72b3c5abaf88c95959cc3f66cc1e3c002b9f96d70910e1e2d49dcaa6542 ed4db4104ac41658bd324cb10c68e365089a6835 Toys/torre_de_argolas.png
+          1e231d5cfebb778250b8d47215f896c597c250a6085c4a5fceeeabe047ea4f18 67ea2513cad95d3017e8add83451964f0ea12e02 Toys/trem.png
+          53314669968c1d884b4340e64dd24c8ba79896d556b1aadd1a4d8d2d795d1485 b8e58144669e3a8a8cbe9755f45e812c020aaac4 Toys/violao.png
+          """
+          root = Path("Assets/PandinhaX/Art")
+          src = Path(os.environ["RUNNER_TEMP"]) / "recortes-revisados" / "candidatos"
+          changes = []
+          for line in manifest.strip().splitlines():
+              digest, original, rel = line.split()
+              p, q = root / rel, src / rel
+              data = q.read_bytes()
+              assert hashlib.sha256(data).hexdigest() == digest, rel
+              if hashlib.sha256(p.read_bytes()).hexdigest() == digest:
+                  continue
+              assert subprocess.check_output(["git","hash-object",str(p)],text=True).strip() == original, f"Original mudou: {rel}"
+              with Image.open(q) as a, Image.open(p) as b:
+                  assert a.mode == "RGBA" and a.size == b.size and a.getchannel("A").getextrema() == (0,255), rel
+              changes.append((p,data))
+          for p,data in changes:
+              p.write_bytes(data)
+              print("Aplicado:",p)
+          print("Recortes atualizados:",len(changes))
+          PY
+          python tools/auditar_imagens.py --csv "$RUNNER_TEMP/auditoria-pos-revisao.csv"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-pos-revisao
+          path: ${{ runner.temp }}/auditoria-pos-revisao.csv
+      - name: Commit das imagens revisadas
+        run: |
+          git add -- Assets/PandinhaX/Art
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "art: incorporar 12 recortes revisados"
+          git push origin HEAD:main
