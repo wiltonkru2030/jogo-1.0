@@ -64,3 +64,5 @@ Backend escolhido: SuperDB PandaX para autenticação e sincronização futura, 
 - `UnityGameAudio`, `ProceduralGameAudio` e `FeedbackPolicy`: áudio global, loop e efeitos provisórios, volumes independentes e vibração opcional. Teste no Unity pendente.
 
 - `UnityPandaAnimator`, `UnityPandaVfx` e `PandaReactionPolicy`: expressões, reações e efeitos com sprites existentes; validação Unity pendente.
+
+- [Tutorial contextual e Puzzle de Frutas](docs/TUTORIAL-E-PUZZLE.md): interface inicial, campanha persistida e prêmios de primeira vitória, save v5.
