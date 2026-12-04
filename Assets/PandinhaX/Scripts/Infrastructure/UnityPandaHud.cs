@@ -17,9 +17,6 @@ namespace PandinhaX.Infrastructure
     {
         [SerializeField] private UnitySaveController saves;
         [SerializeField] private UnityOpeningController opening;
-        [SerializeField] private Image panda;
-        [SerializeField] private Sprite defaultSprite, blinkSprite;
-        [SerializeField] private OutfitSpriteBinding[] outfits;
         [SerializeField] private Text coins, gems, level, feedback;
         [SerializeField] private Slider xp;
         [SerializeField] private Slider[] needs;
@@ -33,22 +30,6 @@ namespace PandinhaX.Infrastructure
         {
             if (saves == null || saves.Session == null || opening == null ||
                 opening.Flow.Screen != OpeningScreen.Lobby) return;
-            if (panda != null)
-            {
-                var session = saves.Session;
-                bool awake = !session.Progress.Panda.Sleeping;
-                float scale = awake ? 1f + 0.008f * Mathf.Sin(Time.unscaledTime * 2f) : 1f;
-                panda.rectTransform.localScale = new Vector3(scale, scale, 1f);
-                Sprite sprite = defaultSprite;
-                if (session.Wardrobe.Equipped != WardrobeService.DefaultOutfit && outfits != null)
-                {
-                    foreach (var binding in outfits)
-                        if (binding != null && binding.id == session.Wardrobe.Equipped && binding.sprite != null)
-                        { sprite = binding.sprite; break; }
-                }
-                else if (awake && blinkSprite != null && Time.unscaledTime % 5f < 0.12f) sprite = blinkSprite;
-                if (panda.sprite != sprite) panda.sprite = sprite;
-            }
             if (!initialized || Time.unscaledTime >= refreshAt)
             {
                 initialized = true;
@@ -105,6 +86,7 @@ namespace PandinhaX.Infrastructure
         {
             bool saved = saves.TrySave();
             UnityGameAudio.Play(saved ? cue : FeedbackCue.Error);
+            if (saved) UnityPandaAnimator.React(cue);
             Message(saved ? message : saves.LastError);
             Refresh();
         }
