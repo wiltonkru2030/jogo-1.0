@@ -46,7 +46,7 @@ namespace PandinhaX.EditorTools
             {
                 var cell=Box(gridGo.transform,"Cell "+i,0,0,1,1);
                 var bg=AddColor(cell,Color.white);bg.raycastTarget=true;
-                var btn=cell.AddComponent<Button>();btn.targetGraphic=bg;btn.transition=Selectable.Transition.None;
+                var btn=cell.AddComponent<PuzzleFruitButton>();btn.targetGraphic=bg;btn.transition=Selectable.Transition.None;
                 var fruit=ImageAt(cell.transform,"Fruit",null,.05f,.05f,.95f,.95f);
                 var obstacle=ImageAt(cell.transform,"Obstacle",null,.52f,.0f,1f,.48f);
                 var hp=Label(cell.transform,"Durability","",.60f,.0f,1f,.36f,23,Dark);
