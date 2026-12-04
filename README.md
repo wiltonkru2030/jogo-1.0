@@ -10,6 +10,7 @@ Interação por toque, moedas, itens, fome, sede, sono, higiene, alegria e saúd
 - [Inventário de arte e pendências](docs/ARTE-E-PENDENCIAS.md)
 - [Roteiro de implementação e testes](docs/ROADMAP.md)
 - [Fluxo de abertura, conta e configurações](docs/FLUXO-DE-ABERTURA-E-CONTA.md)
+- [Animações e efeitos visuais](docs/ANIMACOES-E-EFEITOS.md)
 - [Áudio e vibração](docs/AUDIO-E-VIBRACAO.md)
 - [Configurações e recompensas visuais](docs/CONFIGURACOES-E-RECOMPENSAS-VISUAIS.md)
 - [Loja, inventário e cuidados](docs/LOJA-INVENTARIO-E-CUIDADOS.md)
@@ -61,3 +62,5 @@ Backend escolhido: SuperDB PandaX para autenticação e sincronização futura, 
 - `UnitySettingsPanel`, `UnityRewardPanel`, `UnityGiftCalendar` e gerador: preferências locais, missões/conquistas coletáveis e calendário com progresso real. Validação visual pendente.
 
 - `UnityGameAudio`, `ProceduralGameAudio` e `FeedbackPolicy`: áudio global, loop e efeitos provisórios, volumes independentes e vibração opcional. Teste no Unity pendente.
+
+- `UnityPandaAnimator`, `UnityPandaVfx` e `PandaReactionPolicy`: expressões, reações e efeitos com sprites existentes; validação Unity pendente.
