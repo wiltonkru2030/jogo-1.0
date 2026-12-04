@@ -41,3 +41,6 @@ Etapa 8 parcialmente implementada: carteira, pilhas, compras por moedas/gemas, c
 
 ### Atualização: catálogo e backend
 Catálogo lógico expandido para 60 itens (20 alimentos, 5 bebidas, 8 higiene, 15 brinquedos, 12 trajes), ferramentas reutilizáveis e testes de catálogo. Identificação de imagens genéricas e associação de sprites ainda pendentes. SuperDB PandaX escolhido para autenticação e sincronização futura; banco consultado sem tabelas próprias, nenhuma alteração realizada. MVP offline preservado. Ver [SUPERDB-PANDAX](SUPERDB-PANDAX.md). Próxima etapa: guarda-roupa e progressão.
+
+### Atualização: guarda-roupa e progressão
+Código inicial de equipar/despir, prévia e caminhos de sprites existentes, XP por cuidado, 50 níveis provisórios, recompensas automáticas e save v3. Corrigido uso de identificador antigo no cooldown dos reutilizáveis, causa da falha CI anterior. Testes ampliados. Não concluídos: cena/UI, animações, balanceamento, Android. Ver [GUARDA-ROUPA-E-PROGRESSAO](GUARDA-ROUPA-E-PROGRESSAO.md). Próxima etapa: recompensa diária, missões e conquistas.
