@@ -16,6 +16,7 @@ namespace PandinhaX.Core
         private long lastReusableAt;
         public ItemCatalog Catalog { get; private set; }
         public ProgressionService Progression { get; private set; }
+        public RewardService Rewards { get; private set; }
 
         public EconomyService(GameSave save, PandaSimulation panda)
         {
@@ -26,6 +27,7 @@ namespace PandinhaX.Core
             save.Validate();
             Catalog = new ItemCatalog();
             Progression = new ProgressionService(save);
+            Rewards = new RewardService(save);
         }
 
         public EconomyResult Purchase(string id, int quantity)
@@ -67,6 +69,13 @@ namespace PandinhaX.Core
             if (item.Reusable) lastReusableAt = now;
             else save.Inventory.RemoveOne(id);
             Progression.AwardCare(item.Kind);
+            switch (item.Kind)
+            {
+                case ItemKind.Food: Rewards.Record(CareActivity.Feed, now); break;
+                case ItemKind.Drink: Rewards.Record(CareActivity.Drink, now); break;
+                case ItemKind.Hygiene: Rewards.Record(CareActivity.Clean, now); break;
+                case ItemKind.Toy: Rewards.Record(CareActivity.Play, now); break;
+            }
             return EconomyResult.Success;
         }
 
