@@ -35,6 +35,10 @@ def inspect(path):
     partial = float(np.mean((a > 0) & (a < 255)))
     border = np.concatenate((a[0], a[-1], a[1:-1, 0], a[1:-1, -1]))
     border_clear = float(np.mean(border == 0))
+    border_visible = float(np.mean(border >= 32))
+    border_opaque = float(np.mean(border >= 224))
+    ys, xs = np.where(a >= 32)
+    margins = (int(xs.min()), int(ys.min()), int(width - 1 - xs.max()), int(height - 1 - ys.max())) if xs.size else ("", "", "", "")
     if category != "Environments":
         if fmt != "PNG":
             issues.append("sprite_nao_png")
@@ -45,7 +49,10 @@ def inspect(path):
         elif transparent < 0.005:
             issues.append("transparencia_muito_pequena")
         if border_clear < 0.98:
-            issues.append("borda_ocupada_revisar")
+            if category == "VFX":
+                issues.append("efeito_na_borda_revisar" if border_visible >= .02 else "efeito_alpha_suave_na_borda")
+            else:
+                issues.append("borda_visivel_revisar" if border_visible >= .02 else "borda_alpha_suave_revisar")
         if category == "Panda":
             rgb = rgba[..., :3].astype(np.int16)
             green = rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])
@@ -58,6 +65,10 @@ def inspect(path):
         "alpha_zero_pct": round(100 * transparent, 3),
         "alpha_parcial_pct": round(100 * partial, 3),
         "borda_transparente_pct": round(100 * border_clear, 3),
+        "borda_visivel_pct": round(100 * border_visible, 3),
+        "borda_opaca_pct": round(100 * border_opaque, 3),
+        "margem_esquerda_px": margins[0], "margem_superior_px": margins[1],
+        "margem_direita_px": margins[2], "margem_inferior_px": margins[3],
         "status": ";".join(issues) or "sem_alerta_automatico",
     }
 
@@ -86,11 +97,12 @@ def main():
     for item in missing:
         print("FALTA SPRITE:", item)
     print("Alertas:", sum(r["status"] != "sem_alerta_automatico" for r in rows))
+    print("Problemas inequívocos:", sum(any(i in r["status"].split(";") for i in ("erro_leitura", "nome_fora_do_padrao", "sprite_nao_png", "sprite_invisivel", "sem_pixels_totalmente_transparentes")) for r in rows))
     print("A ausência de alertas não substitui revisão visual sobre fundos claro e escuro.")
     if args.csv:
         args.csv.parent.mkdir(parents=True, exist_ok=True)
         with args.csv.open("w", encoding="utf-8", newline="") as out:
-            writer = csv.DictWriter(out, fieldnames=["arquivo", "categoria", "formato", "largura", "altura", "alpha_zero_pct", "alpha_parcial_pct", "borda_transparente_pct", "status"])
+            writer = csv.DictWriter(out, fieldnames=["arquivo", "categoria", "formato", "largura", "altura", "alpha_zero_pct", "alpha_parcial_pct", "borda_transparente_pct", "borda_visivel_pct", "borda_opaca_pct", "margem_esquerda_px", "margem_superior_px", "margem_direita_px", "margem_inferior_px", "status"])
             writer.writeheader()
             writer.writerows(rows)
     hard = {"erro_leitura", "nome_fora_do_padrao", "sprite_nao_png", "sprite_invisivel", "sem_pixels_totalmente_transparentes"}
