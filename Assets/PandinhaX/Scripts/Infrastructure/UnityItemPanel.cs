@@ -39,6 +39,7 @@ namespace PandinhaX.Infrastructure
         private ItemKind? category;
         private int page;
         private bool wired;
+        private float nextActionAt;
 
         private GameSession Session { get { return saves == null ? null : saves.Session; } }
 
@@ -135,6 +136,8 @@ namespace PandinhaX.Infrastructure
             var s = Session;
             if (s == null || opening == null || opening.Flow.Screen != OpeningScreen.Lobby ||
                 opening.Flow.Modal != (shop ? LobbyModal.Shop : LobbyModal.Inventory)) return;
+            if (Time.unscaledTime < nextActionAt) return;
+            nextActionAt = Time.unscaledTime + 0.35f;
             int index = page * cards.Length + slot;
             if (index < 0 || index >= visible.Count) return;
             var item = visible[index];
