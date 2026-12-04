@@ -65,3 +65,6 @@ Serviço Unity com música e efeitos separados, síntese provisória, preferênc
 
 ### Atualização: animações e efeitos
 Controlador de apresentação separado do HUD, expressões por necessidades, respiração, piscada, reações de aceno/dança, traje preservado e pool de VFX. Dez sprites VFX ligados. Movimentos especializados e validação visual pendentes. Ver [ANIMACOES-E-EFEITOS](ANIMACOES-E-EFEITOS.md). Próxima etapa: tutorial contextual e integração do puzzle de frutas já iniciado, mantendo o SuperDB planejado.
+
+### Atualização: tutorial e Puzzle de Frutas
+Tutorial de cinco passos com opção de pular/refazer; gerador monta tabuleiro de toque, metas, seis poderes, dica, fases e recordes. Campanha de 100 fases existente integrada ao save v5 e à carteira. Mapa, animações de cascata, balanceamento, partida persistida e validação Unity pendentes. Ver [TUTORIAL-E-PUZZLE](TUTORIAL-E-PUZZLE.md). Próxima etapa: esquema e integração segura SuperDB PandaX.
