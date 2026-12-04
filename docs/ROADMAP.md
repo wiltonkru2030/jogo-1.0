@@ -47,3 +47,6 @@ Código inicial de equipar/despir, prévia e caminhos de sprites existentes, XP 
 
 ### Atualização: recompensas, missões e conquistas
 Lógica inicial de sete coletas diárias sem perda de ciclo por ausência, cinco missões diárias e sete conquistas, contadores de ações válidas, proteção contra coletas repetidas e save v4. Testes de progressão anteriores aprovados (47249431475); novos testes a confirmar. UI, modais, integração de cena e sincronização SuperDB pendentes. Ver [documentação](RECOMPENSAS-MISSOES-E-CONQUISTAS.md). Próxima etapa: navegação, fluxo de abertura e configuração de cenas Unity, incluindo integração da loja visual.
+
+### Atualização: navegação e abertura
+Código inicial dos cinco ambientes, setas/menu, transições do fundo, splash/loading por etapas reais, boas-vindas, visitante, lobby e modal de prêmio diário. Rotas de conta/configurações, loja, inventário e conquistas preparadas, sem interfaces finais. Testes de recompensas anteriores aprovados. Novo NavigationSmoke a confirmar. Ver [NAVEGACAO-E-ABERTURA](NAVEGACAO-E-ABERTURA.md). Próxima etapa: configuração do projeto Unity e montagem automatizada da primeira cena com HUD, Panda e controles existentes.
