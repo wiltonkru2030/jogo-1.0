@@ -1,0 +1,26 @@
+name: Core C# smoke tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Assets/PandinhaX/Scripts/Core/**'
+      - 'tests/CoreSmoke/**'
+      - '.github/workflows/core-smoke.yml'
+  pull_request:
+    paths:
+      - 'Assets/PandinhaX/Scripts/Core/**'
+      - 'tests/CoreSmoke/**'
+      - '.github/workflows/core-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --project tests/CoreSmoke/CoreSmoke.csproj --configuration Release
