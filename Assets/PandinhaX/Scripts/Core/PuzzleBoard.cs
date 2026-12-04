@@ -9,6 +9,8 @@ namespace PandinhaX.Core
     public enum PuzzleSwapResult { Accepted, InvalidPosition, NotAdjacent, NoMatch, Finished, InvalidPower, NoPower }
     public enum PuzzlePower { MarteloBambu, PatadaPanda, FrutaArcoIris, FogueteBambu, CocoExplosivo, FuracaoBambu }
 
+    public enum PuzzleSpecial { None, RocketHorizontal, RocketVertical, Coconut, Rainbow }
+
     public enum PuzzleObstacle { None, CaixaMadeira, BlocoGelo, CercaBambu, Pedra, Cipo, Mel }
 
     public sealed class PuzzleObstaclePlacement
@@ -25,13 +27,18 @@ namespace PandinhaX.Core
     {
         private readonly PuzzleFruit[,] before, after;
         private readonly int[,] distances;
+        private readonly PuzzleSpecial[,] specialsBefore, specialsAfter;
+        public int CreatedAt { get; }
+        public PuzzleSpecial CreatedSpecial { get; }
         private readonly HashSet<int> removed;
         public int Rows => before.GetLength(0);
         public int Columns => before.GetLength(1);
         public int RemovedCount => removed.Count;
         public int Points { get; }
-        internal PuzzleCascade(PuzzleFruit[,] before, PuzzleFruit[,] after, int[,] distances, HashSet<int> removed, int points)
-        { this.before=before; this.after=after; this.distances=distances; this.removed=new HashSet<int>(removed); Points=points; }
+        internal PuzzleCascade(PuzzleFruit[,] before, PuzzleFruit[,] after, int[,] distances, HashSet<int> removed, int points, PuzzleSpecial[,] specialsBefore, PuzzleSpecial[,] specialsAfter, int createdAt, PuzzleSpecial createdSpecial)
+        { this.before=before; this.after=after; this.distances=distances; this.removed=new HashSet<int>(removed); Points=points; this.specialsBefore=specialsBefore; this.specialsAfter=specialsAfter; CreatedAt=createdAt; CreatedSpecial=createdSpecial; }
+        public PuzzleSpecial SpecialBefore(int row,int column)=>specialsBefore[row,column];
+        public PuzzleSpecial SpecialAfter(int row,int column)=>specialsAfter[row,column];
         public PuzzleFruit Before(int row,int column) => before[row,column];
         public PuzzleFruit After(int row,int column) => after[row,column];
         public bool Removed(int row,int column) => removed.Contains(row*Columns+column);
@@ -59,6 +66,8 @@ namespace PandinhaX.Core
     public sealed class PuzzleBoard
     {
         private readonly int[,] cells;
+        private readonly PuzzleSpecial[,] specials;
+        private readonly bool boardPowers;
         private readonly Random random;
         // Camadas fixas sobre as casas; não ocupam vagas nem impedem gravidade.
         private readonly PuzzleObstacle[,] obstacles;
@@ -80,7 +89,7 @@ namespace PandinhaX.Core
         public PuzzleBoard(int seed, int rows = 8, int columns = 8, int fruitCount = 6,
             int moves = 25, int targetScore = 1500,
             IReadOnlyDictionary<PuzzleFruit,int> fruitTargets = null,
-            IEnumerable<PuzzleObstaclePlacement> placements = null)
+            IEnumerable<PuzzleObstaclePlacement> placements = null, bool boardPowers = false)
         {
             if (rows < 4 || rows > 12 || columns < 4 || columns > 12 ||
                 fruitCount < 4 || fruitCount > 9 || moves < 1 || moves > 1000 ||
@@ -90,6 +99,8 @@ namespace PandinhaX.Core
             MovesLeft = moves; TargetScore = targetScore;
             random = new Random(seed);
             cells = new int[rows, columns];
+            specials = new PuzzleSpecial[rows,columns];
+            this.boardPowers=boardPowers;
             obstacles = new PuzzleObstacle[rows, columns];
             durability = new int[rows, columns];
             if (fruitTargets != null)
@@ -122,6 +133,11 @@ namespace PandinhaX.Core
             if (!Inside(row, column)) throw new ArgumentOutOfRangeException();
             return (PuzzleFruit)cells[row, column];
         }
+
+        public PuzzleSpecial SpecialAt(int row,int column)
+        { if(!Inside(row,column))throw new ArgumentOutOfRangeException(); return specials[row,column]; }
+
+        private PuzzleSpecial[,] SpecialSnapshot() => (PuzzleSpecial[,])specials.Clone();
 
         public PuzzleFruit[,] Snapshot()
         {
@@ -216,7 +232,10 @@ namespace PandinhaX.Core
         private void Swap(int ar, int ac, int br, int bc)
         {
             int v = cells[ar, ac]; cells[ar, ac] = cells[br, bc]; cells[br, bc] = v;
+            var s=specials[ar,ac]; specials[ar,ac]=specials[br,bc]; specials[br,bc]=s;
         }
+
+        private int MatchValue(int r,int c) => specials[r,c]==PuzzleSpecial.None?cells[r,c]:-1;
 
         private HashSet<int> Matches()
         {
@@ -225,8 +244,8 @@ namespace PandinhaX.Core
                 for (int c = 0; c < Columns;)
                 {
                     int end = c + 1;
-                    while (end < Columns && cells[r, end] == cells[r, c]) end++;
-                    if (cells[r, c] >= 0 && end - c >= 3)
+                    while (end < Columns && MatchValue(r,end) == MatchValue(r,c)) end++;
+                    if (MatchValue(r,c) >= 0 && end - c >= 3)
                         for (int i = c; i < end; i++) result.Add(r * Columns + i);
                     c = end;
                 }
@@ -234,8 +253,8 @@ namespace PandinhaX.Core
                 for (int r = 0; r < Rows;)
                 {
                     int end = r + 1;
-                    while (end < Rows && cells[end, c] == cells[r, c]) end++;
-                    if (cells[r, c] >= 0 && end - r >= 3)
+                    while (end < Rows && MatchValue(end,c) == MatchValue(r,c)) end++;
+                    if (MatchValue(r,c) >= 0 && end - r >= 3)
                         for (int i = r; i < end; i++) result.Add(i * Columns + c);
                     r = end;
                 }
@@ -244,6 +263,7 @@ namespace PandinhaX.Core
 
         private bool MakesMatch(int ar, int ac, int br, int bc)
         {
+            if (specials[ar,ac]!=PuzzleSpecial.None || specials[br,bc]!=PuzzleSpecial.None) return true;
             if (cells[ar, ac] == cells[br, bc]) return false;
             Swap(ar, ac, br, bc);
             try { return Matches().Count != 0; }
@@ -266,6 +286,7 @@ namespace PandinhaX.Core
 
         private void Generate()
         {
+            Array.Clear(specials,0,specials.Length);
             for (int attempt = 0; attempt < 128; attempt++)
             {
                 for (int r = 0; r < Rows; r++)
@@ -299,12 +320,14 @@ namespace PandinhaX.Core
                     if (cells[r,c] >= 0)
                     {
                         distances[write,c]=write-r;
+                        specials[write,c]=specials[r,c];
                         cells[write--,c]=cells[r,c];
                     }
                 int missing=write+1;
                 while (write >= 0)
                 {
                     distances[write,c]=missing;
+                    specials[write,c]=PuzzleSpecial.None;
                     cells[write--,c]=random.Next(FruitCount);
                 }
             }
@@ -354,8 +377,24 @@ namespace PandinhaX.Core
             if (!Inside(ar,ac) || !Inside(br,bc)) return new PuzzleMove(PuzzleSwapResult.InvalidPosition);
             if (Math.Abs(ar-br)+Math.Abs(ac-bc) != 1) return new PuzzleMove(PuzzleSwapResult.NotAdjacent);
             if (!MakesMatch(ar,ac,br,bc)) return new PuzzleMove(PuzzleSwapResult.NoMatch);
+            var sa=specials[ar,ac];var sb=specials[br,bc];
             Swap(ar,ac,br,bc);
             MovesLeft--;
+            if(sa!=PuzzleSpecial.None || sb!=PuzzleSpecial.None)
+            {
+                var targets=new HashSet<int>{ar*Columns+ac,br*Columns+bc};
+                if(sa!=PuzzleSpecial.None && sb!=PuzzleSpecial.None)
+                    AddCombo(targets,sa,sb,br,bc);
+                if(sa==PuzzleSpecial.Rainbow && sb==PuzzleSpecial.None) AddColor(targets,cells[ar,ac]);
+                if(sb==PuzzleSpecial.Rainbow && sa==PuzzleSpecial.None) AddColor(targets,cells[br,bc]);
+                return Resolve(targets,null,true);
+            }
+            if(boardPowers)
+            {
+                var matches=Matches();
+                int at; PuzzleSpecial special=FindSpecial(br,bc,ar,ac,out at);
+                return Resolve(matches,null,false,at,special);
+            }
             var earned = DetectPower();
             if (earned.HasValue)
             {
@@ -411,24 +450,121 @@ namespace PandinhaX.Core
             return Resolve(targets, null, true);
         }
 
+        // Escolhe apenas uma peça especial por troca, na casa da fruta movida quando possível.
+        private PuzzleSpecial FindSpecial(int br,int bc,int ar,int ac,out int at)
+        {
+            var runs=new List<(List<int> cells,bool vertical)>();
+            for(int r=0;r<Rows;r++)
+                for(int c=0;c<Columns;)
+                {
+                    int end=c+1,v=MatchValue(r,c);
+                    while(end<Columns&&MatchValue(r,end)==v)end++;
+                    if(v>=0&&end-c>=3){var list=new List<int>();for(int i=c;i<end;i++)list.Add(r*Columns+i);runs.Add((list,false));}
+                    c=end;
+                }
+            for(int c=0;c<Columns;c++)
+                for(int r=0;r<Rows;)
+                {
+                    int end=r+1,v=MatchValue(r,c);
+                    while(end<Rows&&MatchValue(end,c)==v)end++;
+                    if(v>=0&&end-r>=3){var list=new List<int>();for(int i=r;i<end;i++)list.Add(i*Columns+c);runs.Add((list,true));}
+                    r=end;
+                }
+            int dest=br*Columns+bc,source=ar*Columns+ac;
+            foreach(var run in runs)if(run.cells.Count>=5){at=run.cells.Contains(dest)?dest:run.cells.Contains(source)?source:run.cells[2];return PuzzleSpecial.Rainbow;}
+            foreach(var h in runs)if(!h.vertical)
+                foreach(var v in runs)if(v.vertical)
+                    foreach(int i in h.cells)if(v.cells.Contains(i)){at=i;return PuzzleSpecial.Coconut;}
+            foreach(var run in runs)if(run.cells.Count>=4)
+            {at=run.cells.Contains(dest)?dest:run.cells.Contains(source)?source:run.cells[1];return run.vertical?PuzzleSpecial.RocketVertical:PuzzleSpecial.RocketHorizontal;}
+            at=-1;return PuzzleSpecial.None;
+        }
+        private void AddColor(HashSet<int> set,int color)
+        {for(int r=0;r<Rows;r++)for(int c=0;c<Columns;c++)if(specials[r,c]==PuzzleSpecial.None&&cells[r,c]==color)set.Add(r*Columns+c);}
+        private int MostCommonColor()
+        {
+            var counts=new int[FruitCount];for(int r=0;r<Rows;r++)for(int c=0;c<Columns;c++)if(specials[r,c]==PuzzleSpecial.None)counts[cells[r,c]]++;
+            int best=0;for(int i=1;i<counts.Length;i++)if(counts[i]>counts[best])best=i;return best;
+        }
+        private void AddRow(HashSet<int> set,int r){if(r>=0&&r<Rows)for(int c=0;c<Columns;c++)set.Add(r*Columns+c);}
+        private void AddColumn(HashSet<int> set,int c){if(c>=0&&c<Columns)for(int r=0;r<Rows;r++)set.Add(r*Columns+c);}
+        private void AddSquare(HashSet<int> set,int r,int c,int radius)
+        {for(int y=r-radius;y<=r+radius;y++)for(int x=c-radius;x<=c+radius;x++)if(Inside(y,x))set.Add(y*Columns+x);}
+        private void AddCombo(HashSet<int> set,PuzzleSpecial a,PuzzleSpecial b,int r,int c)
+        {
+            if(a==PuzzleSpecial.Rainbow&&b==PuzzleSpecial.Rainbow){for(int i=0;i<Rows*Columns;i++)set.Add(i);return;}
+            if(a==PuzzleSpecial.Rainbow||b==PuzzleSpecial.Rainbow)
+            {
+                int color=MostCommonColor();
+                var other=a==PuzzleSpecial.Rainbow?b:a;
+                for(int y=0;y<Rows;y++)for(int x=0;x<Columns;x++)
+                    if(specials[y,x]==PuzzleSpecial.None&&cells[y,x]==color)
+                    {
+                        set.Add(y*Columns+x);
+                        if(other==PuzzleSpecial.Coconut)AddSquare(set,y,x,1);
+                        else if(other==PuzzleSpecial.RocketVertical)AddColumn(set,x);
+                        else AddRow(set,y);
+                    }
+                return;
+            }
+            if(a==PuzzleSpecial.Coconut&&b==PuzzleSpecial.Coconut){AddSquare(set,r,c,3);return;}
+            int radius=a==PuzzleSpecial.Coconut||b==PuzzleSpecial.Coconut?1:0;
+            for(int d=-radius;d<=radius;d++){AddRow(set,r+d);AddColumn(set,c+d);}
+        }
+        private bool ExpandSpecials(HashSet<int> set)
+        {
+            var queue=new Queue<int>(set);var triggered=new HashSet<int>();
+            while(queue.Count>0)
+            {
+                int i=queue.Dequeue(),r=i/Columns,c=i%Columns;
+                var kind=specials[r,c];if(kind==PuzzleSpecial.None||!triggered.Add(i))continue;
+                var added=new HashSet<int>();
+                switch(kind)
+                {
+                    case PuzzleSpecial.RocketHorizontal:AddRow(added,r);break;
+                    case PuzzleSpecial.RocketVertical:AddColumn(added,c);break;
+                    case PuzzleSpecial.Coconut:AddSquare(added,r,c,1);break;
+                    case PuzzleSpecial.Rainbow:AddColor(added,MostCommonColor());break;
+                }
+                foreach(int target in added)if(set.Add(target))queue.Enqueue(target);
+            }
+            return triggered.Count>0;
+        }
+        public PuzzleMove TryActivateSpecial(int row,int column)
+        {
+            if(Status!=PuzzleStatus.Playing)return new PuzzleMove(PuzzleSwapResult.Finished);
+            if(!Inside(row,column))return new PuzzleMove(PuzzleSwapResult.InvalidPosition);
+            if(specials[row,column]==PuzzleSpecial.None)return new PuzzleMove(PuzzleSwapResult.NoPower);
+            MovesLeft--;
+            return Resolve(new HashSet<int>{row*Columns+column},null,true);
+        }
+        private void RegenerateKeepingSpecials()
+        {
+            var retained=new List<PuzzleSpecial>();
+            foreach(var special in specials)if(special!=PuzzleSpecial.None)retained.Add(special);
+            Generate();
+            for(int i=0;i<retained.Count;i++)specials[i/Columns,i%Columns]=retained[i];
+            // Caso nenhum poder exista, Generate já garante jogada normal.
+        }
+
         private void Shuffle()
         {
             var pool=new int[Rows*Columns];
-            for(int i=0;i<pool.Length;i++) pool[i]=cells[i/Columns,i%Columns];
+            for(int i=0;i<pool.Length;i++) pool[i]=cells[i/Columns,i%Columns]+FruitCount*(int)specials[i/Columns,i%Columns];
             for(int attempt=0;attempt<128;attempt++)
             {
                 for(int i=pool.Length-1;i>0;i--)
                 {
                     int j=random.Next(i+1), value=pool[i]; pool[i]=pool[j]; pool[j]=value;
                 }
-                for(int i=0;i<pool.Length;i++) cells[i/Columns,i%Columns]=pool[i];
+                for(int i=0;i<pool.Length;i++){cells[i/Columns,i%Columns]=pool[i]%FruitCount;specials[i/Columns,i%Columns]=(PuzzleSpecial)(pool[i]/FruitCount);}
                 if(Matches().Count==0 && TryFindMove(out _,out _,out _,out _)) return;
             }
             // Se não for possível preservar a distribuição, regenera sem pontuação.
-            Generate();
+            RegenerateKeepingSpecials();
         }
 
-        private PuzzleMove Resolve(HashSet<int> match, PuzzlePower? earned, bool directPower = false)
+        private PuzzleMove Resolve(HashSet<int> match, PuzzlePower? earned, bool directPower = false, int createdAt = -1, PuzzleSpecial createdSpecial = PuzzleSpecial.None)
         {
             int removed=0, cascades=0, points=0, destroyed=0;
             bool shuffled=false;
@@ -436,24 +572,29 @@ namespace PandinhaX.Core
             while(match.Count>0 && cascades<100)
             {
                 cascades++;
+                bool activated=ExpandSpecials(match);
+                var beforeSpecials=SpecialSnapshot();
+                if(cascades==1 && createdAt>=0) match.Remove(createdAt);
                 removed+=match.Count;
                 int stepPoints=match.Count*10*Math.Min(cascades,5);
                 points+=stepPoints;
                 var before=Snapshot();
-                destroyed+=DamageObstacles(match,directPower && cascades==1);
+                destroyed+=DamageObstacles(match,activated || (directPower && cascades==1));
+                if(cascades==1 && createdAt>=0) specials[createdAt/Columns,createdAt%Columns]=createdSpecial;
                 foreach(int i in match)
                 {
                     int r=i/Columns,c=i%Columns;
-                    collected[cells[r,c]]++;
+                    if(specials[r,c]==PuzzleSpecial.None) collected[cells[r,c]]++;
+                    specials[r,c]=PuzzleSpecial.None;
                     cells[r,c]=-1;
                 }
                 var distances=DropAndRefill();
-                frames.Add(new PuzzleCascade(before,Snapshot(),distances,match,stepPoints));
+                frames.Add(new PuzzleCascade(before,Snapshot(),distances,match,stepPoints,beforeSpecials,SpecialSnapshot(),cascades==1?createdAt:-1,cascades==1?createdSpecial:PuzzleSpecial.None));
                 match=Matches();
             }
             Score+=points;
             if(match.Count>0 || !TryFindMove(out _,out _,out _,out _))
-            { Generate(); shuffled=true; }
+            { RegenerateKeepingSpecials(); shuffled=true; }
             if(ObjectivesComplete) Status=PuzzleStatus.Won;
             else if(MovesLeft==0) Status=PuzzleStatus.Lost;
             return new PuzzleMove(PuzzleSwapResult.Accepted,removed,cascades,points,shuffled,earned,destroyed,frames);
