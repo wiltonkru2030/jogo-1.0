@@ -6,7 +6,7 @@
 |---:|---|---|
 | 1 | Projeto Unity 2D | Fixar versão LTS, Packages, ProjectSettings, .gitignore, .meta, cena inicial, landscape, Android; abrir sem erros |
 | 2 | Importação e catálogo | Sprites/cenários, alpha, pivôs, IDs estáveis, detectar ausências |
-| 3 | Identidade global e abertura | Logo, tema, Canvas 16:9 adaptável e áreas seguras |
+| 3 | Identidade global e abertura | Logo, splash, loading real, boas-vindas, tema, Canvas 16:9 adaptável e áreas seguras; entrada direta no lobby sem login |
 | 4 | Navegação | Cinco ambientes reais com transições e estado compartilhado |
 | 5 | Panda e toque | Pose neutra, respiração, piscada, carinho e reação sem salto de escala |
 | 6 | Necessidades | Seis indicadores, desgaste configurável e recuperação |
@@ -14,7 +14,7 @@
 | 8 | Inventário e economia | Quantidade, moedas, gemas, XP; transações válidas |
 | 9 | Cozinha e higiene | Alimentar, beber e banho básico, feedback e consumo correto |
 | 10 | Quarto e roupas | Dormir/acordar, energia, equipar e persistir trajes |
-| 11 | Loja, nível e configurações | Compra com moedas, evolução e ajustes funcionais |
+| 11 | Loja, nível e configurações | Compra com moedas, evolução, ajustes funcionais e tutorial contextual |
 | 12 | APK Android | Testes EditMode/PlayMode, toque, layout, ciclo offline, desempenho, build e instalação real |
 
 ## Expansão
@@ -23,6 +23,8 @@
 15. Jardim, loja visual, aventuras, móveis e coleções.
 16. Voz local com permissão, áudio, acessibilidade, notificações opcionais.
 17. Refinamento, ícone app, testes em aparelhos, licenças e publicação.
+
+Expansão online opcional: autenticação Google/Apple conforme plataforma, vinculação e backup na nuvem, recuperação, conflitos e exclusão de conta. Não bloqueia MVP nem publicação offline se os demais requisitos forem satisfeitos. Detalhes e testes em [Fluxo de abertura e conta](FLUXO-DE-ABERTURA-E-CONTA.md).
 
 ## Engenharia
 Trabalhar na main, commits pequenos e descritivos, preservar 170 arquivos de arte. Não commitar Library, Temp, Logs, builds ou segredos. Registrar versão Unity e instruções. Código organizado e comentado onde regras não forem óbvias. MVP sem servidor obrigatório; usar placeholders temporários identificados quando necessário. Teste/build só concluído com evidência de execução. Revisar erros, UX, transições, desempenho, salvamento e consumo antes de release.
