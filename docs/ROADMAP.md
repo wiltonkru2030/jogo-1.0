@@ -62,3 +62,6 @@ Gerador monta ajustes, Minha conta (visitante), ajuda, aviso de privacidade de d
 
 ### Atualização: áudio global e vibração
 Serviço Unity com música e efeitos separados, síntese provisória, preferências persistentes, eventos de cuidado/compra/prêmio/evolução, vibração opcional e pausa em segundo plano. Gerador atualizado. Validação Unity/Android pendente; voz/microfone e qualidade gráfica efetiva continuam pendentes. Ver [AUDIO-E-VIBRACAO](AUDIO-E-VIBRACAO.md). Próxima etapa: animações e VFX.
+
+### Atualização: animações e efeitos
+Controlador de apresentação separado do HUD, expressões por necessidades, respiração, piscada, reações de aceno/dança, traje preservado e pool de VFX. Dez sprites VFX ligados. Movimentos especializados e validação visual pendentes. Ver [ANIMACOES-E-EFEITOS](ANIMACOES-E-EFEITOS.md). Próxima etapa: tutorial contextual e integração do puzzle de frutas já iniciado, mantendo o SuperDB planejado.
