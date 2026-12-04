@@ -1,0 +1,69 @@
+name: Incorporar robo revisado
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/incorporar-robo.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: incorporar-robo
+  cancel-in-progress: false
+jobs:
+  aplicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: contornos-refinados
+          run-id: 47274404772
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/contornos
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow==11.3.0 numpy==2.2.6
+      - name: Validar arte revisada
+        run: |
+          python - <<'PY'
+          import os, hashlib, subprocess
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          p = Path("Assets/PandinhaX/Art/Toys/robo.png")
+          q = Path(os.environ["RUNNER_TEMP"]) / "contornos/candidatos/Toys/robo.png"
+          data = q.read_bytes()
+          digest = "10dd17554ab4c731f5c170f67f9ad63c9dd12a98149e04c3a68573ef14e2b81a"
+          assert hashlib.sha256(data).hexdigest() == digest
+          if hashlib.sha256(p.read_bytes()).hexdigest() != digest:
+              assert subprocess.check_output(["git","hash-object",str(p)],text=True).strip() == "a225503384e95b4e756e956d764a0c1aba5ad6fa", "Arte original mudou"
+              with Image.open(p) as old, Image.open(q) as new:
+                  assert new.mode == "RGBA" and new.size == old.size
+                  a, b = np.array(old.convert("RGBA")), np.array(new)
+                  assert np.all(b[...,3] <= a[...,3])
+                  assert np.array_equal(a[b[...,3] > 0,:3], b[b[...,3] > 0,:3])
+                  assert np.count_nonzero(b[...,3]>=128) >= .85*np.count_nonzero(a[...,3]>=128)
+                  assert new.getchannel("A").getextrema() == (0,255)
+              p.write_bytes(data)
+          print("Robo validado")
+          PY
+      - name: Publicar recorte sem sobrescrever outros commits
+        run: |
+          git add -- Assets/PandinhaX/Art/Toys/robo.png
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "art: corrigir recorte do robo preservando rosto e detalhes"
+          for tentativa in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
