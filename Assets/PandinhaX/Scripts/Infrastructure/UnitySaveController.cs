@@ -21,7 +21,7 @@ namespace PandinhaX.Infrastructure
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            TryInitialize();
+            // A tela de loading chama TryInitialize após a splash.
         }
 
         public bool TryInitialize()
