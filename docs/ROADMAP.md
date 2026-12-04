@@ -56,3 +56,6 @@ ProjectVersion.txt (6000.3.0f1), manifest de pacotes, UnityPandaHud, UnitySafeAr
 
 ### Atualização: loja e inventário visual
 Código dos painéis reutilizáveis, filtros, paginação, compra, uso por ambiente e equipar/despir, com 59 imagens associadas e cupcake faltante. Gerador atualizado. Ainda sem cena/Unity executados, sequência animada de cuidados e provador completo. Próxima etapa: configurações interativas, missões/conquistas visuais e calendário completo. Ver [LOJA-INVENTARIO-E-CUIDADOS](LOJA-INVENTARIO-E-CUIDADOS.md).
+
+### Atualização: configurações e recompensas visuais
+Gerador monta ajustes, Minha conta (visitante), ajuda, aviso de privacidade de desenvolvimento, missões, conquistas e calendário completo. Preferências persistentes, sem serviços reais de áudio/vibração/qualidade ainda; login SuperDB e tutorial interativo pendentes. Novos testes de ciclo e modal manual. Ver [documentação](CONFIGURACOES-E-RECOMPENSAS-VISUAIS.md). Próxima etapa: áudio, efeitos e vibração com aplicação de preferências, depois animações/VFX.
