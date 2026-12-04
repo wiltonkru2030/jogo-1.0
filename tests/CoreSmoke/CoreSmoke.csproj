@@ -23,5 +23,6 @@
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/ItemPresentation.cs" Link="ItemPresentation.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/PuzzleBoard.cs" Link="PuzzleBoard.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/FeedbackCue.cs" Link="FeedbackCue.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/PandaReactionPolicy.cs" Link="PandaReactionPolicy.cs" />
   </ItemGroup>
 </Project>
