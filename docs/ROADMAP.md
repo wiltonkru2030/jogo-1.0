@@ -35,3 +35,6 @@ Iniciados PandaState, PandaSimulation e PandaBalance em Assets/PandinhaX/Scripts
 
 ### Atualização: salvamento
 Etapa 7 parcialmente implementada: modelo de save versionado, arquivos temporário/backup, proteção contra sobrescrita de versão futura, sessão offline, configurações e adaptadores Unity com autosave. Testes de fumaça ampliados, ainda não executados. Falta ligar ao bootstrap, validar JsonUtility/IO em Android e integrar economia/inventário ao save. Ver [SALVAMENTO-LOCAL](SALVAMENTO-LOCAL.md).
+
+### Atualização: inventário e economia
+Etapa 8 parcialmente implementada: carteira, pilhas, compras por moedas/gemas, consumo, brinquedos reutilizáveis, catálogo lógico inicial com 10 itens e migração de save v1 para v2. Faltam XP/níveis, catálogo completo, mapeamento de arte, equipar trajes, interface e testes executados. Ver [INVENTARIO-E-ECONOMIA](INVENTARIO-E-ECONOMIA.md).
