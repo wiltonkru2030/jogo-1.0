@@ -13,7 +13,7 @@ namespace PandinhaX.Core
     {
         private readonly GameSave save;
         private readonly PandaSimulation panda;
-        private long lastToyAt;
+        private long lastReusableAt;
         public ItemCatalog Catalog { get; private set; }
 
         public EconomyService(GameSave save, PandaSimulation panda)
