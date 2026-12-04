@@ -21,5 +21,6 @@
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/NavigationService.cs" Link="NavigationService.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/OpeningFlow.cs" Link="OpeningFlow.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/ItemPresentation.cs" Link="ItemPresentation.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/PuzzleBoard.cs" Link="PuzzleBoard.cs" />
   </ItemGroup>
 </Project>
