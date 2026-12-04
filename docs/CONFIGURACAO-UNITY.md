@@ -25,3 +25,5 @@ Atualização: gerador monta também nove modais, incluindo ajustes persistentes
 Atualização: volumes de música/efeitos e vibração ligados ao serviço UnityGameAudio. Sons sintetizados provisórios, validação em aparelho pendente; qualidade gráfica permanece preferência. Ver [áudio](AUDIO-E-VIBRACAO.md).
 
 Atualização: gerador liga UnityPandaAnimator e UnityPandaVfx; dez sprites de efeito, expressões e reações. Ver [animações](ANIMACOES-E-EFEITOS.md). Ainda exige execução no Editor.
+
+Atualização: gerador inclui banner de tutorial e modal Puzzle, com sprites existentes, toque e campanha local persistida. Ver [tutorial e puzzle](TUTORIAL-E-PUZZLE.md).
