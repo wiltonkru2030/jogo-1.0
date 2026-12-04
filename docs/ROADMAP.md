@@ -38,3 +38,6 @@ Etapa 7 parcialmente implementada: modelo de save versionado, arquivos temporár
 
 ### Atualização: inventário e economia
 Etapa 8 parcialmente implementada: carteira, pilhas, compras por moedas/gemas, consumo, brinquedos reutilizáveis, catálogo lógico inicial com 10 itens e migração de save v1 para v2. Faltam XP/níveis, catálogo completo, mapeamento de arte, equipar trajes, interface e testes executados. Ver [INVENTARIO-E-ECONOMIA](INVENTARIO-E-ECONOMIA.md).
+
+### Atualização: catálogo e backend
+Catálogo lógico expandido para 60 itens (20 alimentos, 5 bebidas, 8 higiene, 15 brinquedos, 12 trajes), ferramentas reutilizáveis e testes de catálogo. Identificação de imagens genéricas e associação de sprites ainda pendentes. SuperDB PandaX escolhido para autenticação e sincronização futura; banco consultado sem tabelas próprias, nenhuma alteração realizada. MVP offline preservado. Ver [SUPERDB-PANDAX](SUPERDB-PANDAX.md). Próxima etapa: guarda-roupa e progressão.
