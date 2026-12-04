@@ -15,3 +15,5 @@ PandinhaExtraPanels.cs estende o gerador e PandinhaSceneBuilder conecta os nove 
 
 ## Próxima etapa
 Áudio, efeitos sonoros e vibração, aplicação das preferências e depois animações/VFX e tutorial. Integração online e APK pendentes.
+
+Atualização: volumes de música/efeitos e vibração ligados ao serviço UnityGameAudio. Sons sintetizados provisórios, validação em aparelho pendente; qualidade gráfica permanece preferência. Ver [áudio](AUDIO-E-VIBRACAO.md).
