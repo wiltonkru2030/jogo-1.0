@@ -1,0 +1,20 @@
+# Unity (arquivos gerados localmente)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Bb]uild/
+[Bb]uilds/
+MemoryCaptures/
+Recordings/
+.vs/
+.idea/
+*.csproj.user
+*.suo
+*.apk
+*.aab
+# Testes .NET
+**/bin/
+**/obj/
+# Não ignorar Assets, arquivos .meta, Packages, ProjectSettings ou fontes originais.
