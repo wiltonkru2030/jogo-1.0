@@ -1,0 +1,84 @@
+using System;
+
+namespace PandinhaX.Core
+{
+    [Serializable]
+    public sealed class GameSettings
+    {
+        public float MusicVolume = 0.8f;
+        public float EffectsVolume = 0.8f;
+        public bool Vibration = true;
+        public bool Notifications;
+        public string Language = "pt-BR";
+        public string GraphicsQuality = "medium";
+
+        public void Normalize()
+        {
+            MusicVolume = Unit(MusicVolume);
+            EffectsVolume = Unit(EffectsVolume);
+            Language = "pt-BR";
+            if (GraphicsQuality != "low" && GraphicsQuality != "medium" && GraphicsQuality != "high")
+                GraphicsQuality = "medium";
+        }
+
+        private static float Unit(float value)
+        {
+            if (float.IsNaN(value) || value < 0f) return 0f;
+            return Math.Min(1f, value);
+        }
+    }
+
+    [Serializable]
+    public sealed class GameSave
+    {
+        public const int CurrentVersion = 1;
+        // Sem valor padrão: versões ausentes devem ser rejeitadas pelo codec.
+        public int Version;
+        public PandaState Panda;
+        public GameSettings Settings;
+        public bool WelcomeCompleted;
+        public bool TutorialCompleted;
+        public string CurrentRoom;
+        public string EquippedOutfit;
+
+        public static GameSave Create(long now)
+        {
+            return new GameSave {
+                Version = CurrentVersion,
+                Panda = PandaState.Create(now),
+                Settings = new GameSettings(),
+                CurrentRoom = "living_room",
+                EquippedOutfit = "default"
+            };
+        }
+
+        public void Validate()
+        {
+            if (Version > CurrentVersion || (Panda != null && Panda.Version > PandaState.CurrentVersion))
+                throw new SaveVersionException("Progresso criado por uma versão mais recente do jogo.");
+            if (Version != CurrentVersion || Panda == null || Settings == null ||
+                Panda.Version != PandaState.CurrentVersion || Panda.LastUpdatedUnixSeconds <= 0)
+                throw new SaveDataException("Estrutura de progresso inválida.");
+            Panda.Normalize();
+            Settings.Normalize();
+            switch (CurrentRoom)
+            {
+                case "living_room": case "kitchen": case "bathroom": case "bedroom": case "wardrobe":
+                    break;
+                default: CurrentRoom = "living_room"; break;
+            }
+            if (string.IsNullOrWhiteSpace(EquippedOutfit)) EquippedOutfit = "default";
+        }
+    }
+
+    public sealed class SaveDataException : Exception
+    {
+        public SaveDataException(string message) : base(message) {}
+        public SaveDataException(string message, Exception inner) : base(message, inner) {}
+    }
+
+    public sealed class SaveVersionException : Exception
+    {
+        public SaveVersionException(string message) : base(message) {}
+    }
+}
