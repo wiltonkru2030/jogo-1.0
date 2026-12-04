@@ -82,7 +82,7 @@ namespace PandinhaX.Infrastructure
         public void FilterToy() { Filter(ItemKind.Toy); }
         public void FilterOutfit() { Filter(ItemKind.Outfit); }
 
-        private void Filter(ItemKind? kind) { category = kind; page = 0; Say(""); Refresh(); }
+        private void Filter(ItemKind? kind) { category = kind; page = 0; UnityGameAudio.Play(FeedbackCue.Click); Say(""); Refresh(); }
         public void Previous() { if (page > 0) { page--; Refresh(); } }
         public void Next() { if (cards != null && cards.Length > 0 && (page + 1) * cards.Length < visible.Count) { page++; Refresh(); } }
 
@@ -146,7 +146,8 @@ namespace PandinhaX.Infrastructure
             else if (!ItemPresentation.CanUseHere(item.Kind, s.Navigation.Current.Id)) { Say("Use este item no cômodo correspondente."); return; }
             else if (item.Kind == ItemKind.Outfit) result = s.Wardrobe.Equip(item.Id);
             else result = s.Economy.Use(item.Id, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-            Finish(result, shop ? "Compra realizada!" : item.Kind == ItemKind.Outfit ? "Traje equipado!" : "Cuidado realizado!");
+            Finish(result, shop ? "Compra realizada!" : item.Kind == ItemKind.Outfit ? "Traje equipado!" : "Cuidado realizado!",
+                shop ? FeedbackCue.Purchase : FeedbackPolicy.ForCare(item.Kind));
         }
 
         public void RemoveOutfit()
@@ -154,12 +155,14 @@ namespace PandinhaX.Infrastructure
             var s = Session;
             if (shop || s == null || opening == null || opening.Flow.Modal != LobbyModal.Inventory ||
                 s.Navigation.Current.Id != "wardrobe") { Say("Troque a roupa no guarda-roupa."); return; }
-            Finish(s.Wardrobe.Equip(WardrobeService.DefaultOutfit), "Aparência original restaurada.");
+            Finish(s.Wardrobe.Equip(WardrobeService.DefaultOutfit), "Aparência original restaurada.", FeedbackCue.Dress);
         }
 
-        private void Finish(EconomyResult result, string success)
+        private void Finish(EconomyResult result, string success, FeedbackCue cue)
         {
-            Say(result == EconomyResult.Success ? (saves.TrySave() ? success : saves.LastError) : ItemPresentation.Message(result));
+            bool saved = result == EconomyResult.Success && saves.TrySave();
+            UnityGameAudio.Play(saved ? cue : FeedbackCue.Error);
+            Say(result == EconomyResult.Success ? (saved ? success : saves.LastError) : ItemPresentation.Message(result));
             Refresh();
         }
         private void Say(string message) { if (feedback != null) feedback.text = message; }
