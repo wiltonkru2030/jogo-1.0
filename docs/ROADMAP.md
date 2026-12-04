@@ -32,3 +32,6 @@ Decisões abertas: versão exata do Unity, balanceamento, monetização, nuvem, 
 
 ## Antecipação do núcleo
 Iniciados PandaState, PandaSimulation e PandaBalance em Assets/PandinhaX/Scripts/Core, mais testes de fumaça em tests/CoreSmoke e .gitignore. Etapas 5, 6 e 10 parcialmente antecipadas somente na lógica de domínio (carinho, necessidades e sono). Faltam inventário, economia, serialização em disco, integração visual, cenas e compilação. Nenhuma etapa completa ainda.
+
+### Atualização: salvamento
+Etapa 7 parcialmente implementada: modelo de save versionado, arquivos temporário/backup, proteção contra sobrescrita de versão futura, sessão offline, configurações e adaptadores Unity com autosave. Testes de fumaça ampliados, ainda não executados. Falta ligar ao bootstrap, validar JsonUtility/IO em Android e integrar economia/inventário ao save. Ver [SALVAMENTO-LOCAL](SALVAMENTO-LOCAL.md).
