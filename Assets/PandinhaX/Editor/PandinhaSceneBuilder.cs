@@ -167,6 +167,9 @@ namespace PandinhaX.EditorTools
                 .Select(x => new ItemArtBinding { id = x.Id, sprite = Import(ItemPresentation.SpritePath(x), true) }).ToArray();
             MakeButton(c, "Shop", "Loja", .025f, .69f, .19f, .80f, modals.OpenShop);
             MakeButton(c, "Inventory", "Meus itens", .025f, .57f, .19f, .68f, modals.OpenInventory);
+            var tutorial = BuildTutorial(controllers, c, save, opening);
+            MakeButton(c, "Puzzle", "Puzzle", .025f, .11f, .19f, .185f, modals.OpenPuzzle);
+            var puzzlePanel = BuildPuzzle(safe.transform, save, opening, modals);
             var shopPanel = BuildItemPanel(safe.transform, true, save, opening, modals, itemArt);
             var inventoryPanel = BuildItemPanel(safe.transform, false, save, opening, modals, itemArt);
 
@@ -178,6 +181,7 @@ namespace PandinhaX.EditorTools
             var achievementsPanel = BuildRewardPanel(safe.transform, true, save, opening, modals);
             var accountPanel = BuildInfoPanel(safe.transform, "Account", "Minha conta", "Você está jogando como visitante. Seu progresso é salvo neste aparelho. A vinculação de conta e o backup online pelo SuperDB serão disponibilizados em uma etapa futura.", modals);
             var helpPanel = BuildInfoPanel(safe.transform, "Help", "Como jogar", "Toque no Panda para fazer carinho. Use o menu inferior para visitar os cômodos. Na cozinha, alimente e dê bebidas; no banheiro, cuide da higiene; na sala, use brinquedos; no quarto, durma e acorde; no guarda-roupa, equipe trajes. Consulte Meus itens, Loja e Missões.", modals);
+            MakeButton(helpPanel.transform.Find("Content"), "Replay tutorial", "Refazer tutorial", .68f, .035f, .94f, .15f, tutorial.Replay);
             var privacyPanel = BuildInfoPanel(safe.transform, "Privacy", "Privacidade", "Versão de desenvolvimento: progresso salvo localmente. Login, microfone e sincronização online ainda não estão ativos. A política de privacidade definitiva será disponibilizada antes da publicação.", modals);
 
             var gift = Panel(safe.transform, "Daily gift", new Color32(53,48,53,175));
@@ -208,7 +212,7 @@ namespace PandinhaX.EditorTools
             Bind(modals, "opening", opening, "saves", save, "lobbyControls", controlsGroup,
                 "giftDescription", giftDescription, "feedback", feedback, "giftFeedback", giftFeedback, "collectGiftButton", collect);
             var ms = new SerializedObject(modals);
-            list = ms.FindProperty("panels"); list.arraySize = 9;
+            list = ms.FindProperty("panels"); list.arraySize = 10;
             list.GetArrayElementAtIndex(0).FindPropertyRelative("id").intValue = (int)LobbyModal.DailyGift;
             list.GetArrayElementAtIndex(0).FindPropertyRelative("panel").objectReferenceValue = gift;
             list.GetArrayElementAtIndex(1).FindPropertyRelative("id").intValue = (int)LobbyModal.Shop;
@@ -222,6 +226,8 @@ namespace PandinhaX.EditorTools
                 list.GetArrayElementAtIndex(i + 3).FindPropertyRelative("id").intValue = (int)extraIds[i];
                 list.GetArrayElementAtIndex(i + 3).FindPropertyRelative("panel").objectReferenceValue = extraPanels[i];
             }
+            list.GetArrayElementAtIndex(9).FindPropertyRelative("id").intValue = (int)LobbyModal.Puzzle;
+            list.GetArrayElementAtIndex(9).FindPropertyRelative("panel").objectReferenceValue = puzzlePanel;
             ms.ApplyModifiedPropertiesWithoutUndo();
             shopPanel.SetActive(false); inventoryPanel.SetActive(false);
             loading.SetActive(false); welcome.SetActive(false); error.SetActive(false); lobby.SetActive(false); gift.SetActive(false);
