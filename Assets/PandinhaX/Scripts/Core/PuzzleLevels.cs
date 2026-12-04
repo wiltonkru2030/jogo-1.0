@@ -72,8 +72,8 @@ namespace PandinhaX.Core
         }
     }
 
-    // Campanha em memória: só registra vitória do tabuleiro criado pela própria sessão.
-    // A persistência e a carteira serão integradas na próxima etapa.
+    // A partida fica em memória; resultados e desbloqueio pertencem ao save.
+    // A carteira é opcional para testes isolados; primeira vitória rende moedas.
     public sealed class PuzzleCampaign
     {
         private readonly PuzzleProgressState progress;
