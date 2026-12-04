@@ -12,6 +12,7 @@ namespace PandinhaX.Core
     {
         private GameSession session;
         private bool dailyPromptShown;
+        private LobbyModal parentModal;
         public OpeningScreen Screen { get; private set; } = OpeningScreen.Splash;
         public LobbyModal Modal { get; private set; }
         public LoadingStage Stage { get; private set; } = LoadingStage.RestoreSave;
@@ -23,6 +24,7 @@ namespace PandinhaX.Core
             Screen = OpeningScreen.Loading;
             Stage = LoadingStage.RestoreSave;
             Modal = LobbyModal.None;
+            parentModal = LobbyModal.None;
             ErrorMessage = null;
             session = null;
             return true;
@@ -80,10 +82,20 @@ namespace PandinhaX.Core
             return true;
         }
 
+        public bool OpenSettingsChild(LobbyModal modal)
+        {
+            if (Screen != OpeningScreen.Lobby || Modal != LobbyModal.Settings ||
+                (modal != LobbyModal.Account && modal != LobbyModal.Help && modal != LobbyModal.Privacy)) return false;
+            parentModal = LobbyModal.Settings;
+            Modal = modal;
+            return true;
+        }
+
         public bool CloseModal()
         {
             if (Modal == LobbyModal.None) return false;
-            Modal = LobbyModal.None;
+            Modal = parentModal;
+            parentModal = LobbyModal.None;
             return true;
         }
     }
