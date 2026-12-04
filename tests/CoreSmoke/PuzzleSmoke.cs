@@ -105,6 +105,53 @@ internal static class PuzzleSmoke
         }
         Check(seen.Count==3,"não exercitou os três poderes conquistáveis");
         Console.WriteLine("Puzzle: seis poderes exercitados.");
+        // Objetivos e camadas fixas: a fruta continua sendo removida e contada.
+        var reference=new PuzzleBoard(73);
+        var fruitTarget=reference.Get(0,0);
+        var targets=new System.Collections.Generic.Dictionary<PuzzleFruit,int> {{fruitTarget,1}};
+        var goalBoard=new PuzzleBoard(73,targetScore:1,fruitTargets:targets,
+            placements:new[]{new PuzzleObstaclePlacement(0,0,PuzzleObstacle.BlocoGelo)});
+        Check(!goalBoard.ObjectivesComplete && goalBoard.ObstaclesRemaining==1,"objetivos iniciais");
+        var goalHit=goalBoard.TryUsePower(PuzzlePower.MarteloBambu,0,0);
+        Check(goalHit.ObstaclesDestroyed==1 && goalBoard.FruitCollected(fruitTarget)>=1 &&
+            goalBoard.ObstaclesRemaining==0 && goalBoard.Status==PuzzleStatus.Won,"vitória por objetivos");
+        int collectedTotal=0;
+        for(int i=0;i<goalBoard.FruitCount;i++) collectedTotal+=goalBoard.FruitCollected((PuzzleFruit)i);
+        Check(collectedTotal==goalHit.Removed,"contagem por fruta");
+        var obstacles=new PuzzleBoard(101,targetScore:10000000,placements:new[]{
+            new PuzzleObstaclePlacement(0,0,PuzzleObstacle.Pedra),
+            new PuzzleObstaclePlacement(0,1,PuzzleObstacle.CaixaMadeira),
+            new PuzzleObstaclePlacement(1,0,PuzzleObstacle.CercaBambu),
+            new PuzzleObstaclePlacement(1,1,PuzzleObstacle.Mel),
+            new PuzzleObstaclePlacement(0,2,PuzzleObstacle.Cipo),
+            new PuzzleObstaclePlacement(2,0,PuzzleObstacle.BlocoGelo)});
+        Check(obstacles.ObstaclesRemaining==6 && obstacles.ObstacleDurability(0,0)==3,"seis obstáculos");
+        var first=obstacles.TryUsePower(PuzzlePower.PatadaPanda,1,1);
+        Check(first.Result==PuzzleSwapResult.Accepted && obstacles.ObstacleDurability(0,0)==2,"pedra só perde uma vida por poder");
+        Check(obstacles.ObstacleAt(0,2)==PuzzleObstacle.None && obstacles.ObstacleAt(2,0)==PuzzleObstacle.None,"cipó e gelo");
+        Check(obstacles.ObstacleDurability(0,1)<=1 && obstacles.ObstacleDurability(1,0)<=1 && obstacles.ObstacleDurability(1,1)<=1,"camadas resistentes");
+        obstacles.TryUsePower(PuzzlePower.MarteloBambu,0,0);
+        Check(obstacles.ObstacleDurability(0,0)==1,"segundo impacto na pedra");
+        var remaining=obstacles.ObstaclesRemaining;
+        obstacles.TryUsePower(PuzzlePower.FuracaoBambu,0,0);
+        Check(obstacles.ObstaclesRemaining==remaining && obstacles.ObstacleDurability(0,0)==1,"furacão preserva camadas");
+        Check(obstacles.TryFindMove(out int oa,out int ob,out int oc,out int od),"dica com obstáculos");
+        obstacles.TrySwap(oa,ob,oc,od);
+        Check(obstacles.ObstacleDurability(0,0)==1,"combinação normal não quebra pedra");
+        var impossible=new PuzzleBoard(8,moves:1,targetScore:1,fruitTargets:new System.Collections.Generic.Dictionary<PuzzleFruit,int>{{PuzzleFruit.Maca,100000}});
+        Check(impossible.TryFindMove(out int ia,out int ib,out int ic,out int id),"dica objetivo incompleto");
+        impossible.TrySwap(ia,ib,ic,id);
+        Check(impossible.Status==PuzzleStatus.Lost && impossible.Score>=1 && !impossible.ObjectivesComplete,"pontuação sozinha não vence");
+        bool invalid=false;
+        try { new PuzzleBoard(1,placements:new[]{new PuzzleObstaclePlacement(0,0,PuzzleObstacle.Mel),new PuzzleObstaclePlacement(0,0,PuzzleObstacle.Cipo)}); }
+        catch(ArgumentException){invalid=true;}
+        Check(invalid,"obstáculos duplicados");
+        invalid=false;
+        try { new PuzzleBoard(1,fruitTargets:new System.Collections.Generic.Dictionary<PuzzleFruit,int>{{PuzzleFruit.Pessego,1}}); }
+        catch(ArgumentException){invalid=true;}
+        Check(invalid,"fruta fora da fase");
+        Console.WriteLine("Puzzle: seis obstáculos e objetivos verificados.");
+
         Console.WriteLine("Puzzle: 50 sementes, 500 jogadas e vitória verificados.");
     }
 }
