@@ -10,6 +10,7 @@ Interação por toque, moedas, itens, fome, sede, sono, higiene, alegria e saúd
 - [Inventário de arte e pendências](docs/ARTE-E-PENDENCIAS.md)
 - [Roteiro de implementação e testes](docs/ROADMAP.md)
 - [Fluxo de abertura, conta e configurações](docs/FLUXO-DE-ABERTURA-E-CONTA.md)
+- [Guarda-roupa, níveis e experiência](docs/GUARDA-ROUPA-E-PROGRESSAO.md)
 - [Backend SuperDB PandaX](docs/SUPERDB-PANDAX.md)
 - [Inventário e economia](docs/INVENTARIO-E-ECONOMIA.md)
 - [Salvamento local: implementação inicial](docs/SALVAMENTO-LOCAL.md)
@@ -40,3 +41,5 @@ Backend escolhido: SuperDB PandaX para autenticação e sincronização futura, 
 ## Catálogo de imagens
 
 [Consulte todos os arquivos de arte e seus nomes anteriores](docs/catalogo-geral-imagens.md).
+
+- `WardrobeService` e `ProgressionService`: trajes, seleção persistente, XP, níveis e recompensas; save v3. Integração visual e Android pendentes.
