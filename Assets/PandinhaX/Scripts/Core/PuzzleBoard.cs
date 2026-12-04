@@ -20,6 +20,25 @@ namespace PandinhaX.Core
         { Row=row; Column=column; Kind=kind; }
     }
 
+    // Registro somente de leitura para reproduzir exatamente a resolução do motor.
+    public sealed class PuzzleCascade
+    {
+        private readonly PuzzleFruit[,] before, after;
+        private readonly int[,] distances;
+        private readonly HashSet<int> removed;
+        public int Rows => before.GetLength(0);
+        public int Columns => before.GetLength(1);
+        public int RemovedCount => removed.Count;
+        public int Points { get; }
+        internal PuzzleCascade(PuzzleFruit[,] before, PuzzleFruit[,] after, int[,] distances, HashSet<int> removed, int points)
+        { this.before=before; this.after=after; this.distances=distances; this.removed=new HashSet<int>(removed); Points=points; }
+        public PuzzleFruit Before(int row,int column) => before[row,column];
+        public PuzzleFruit After(int row,int column) => after[row,column];
+        public bool Removed(int row,int column) => removed.Contains(row*Columns+column);
+        // Distância em casas desde a posição anterior, inclusive frutas novas acima do topo.
+        public int DropDistance(int row,int column) => distances[row,column];
+    }
+
     public sealed class PuzzleMove
     {
         public PuzzleSwapResult Result { get; }
@@ -29,9 +48,10 @@ namespace PandinhaX.Core
         public bool Shuffled { get; }
         public PuzzlePower? EarnedPower { get; }
         public int ObstaclesDestroyed { get; }
+        public IReadOnlyList<PuzzleCascade> Frames { get; }
         internal PuzzleMove(PuzzleSwapResult result, int removed = 0, int cascades = 0,
-            int points = 0, bool shuffled = false, PuzzlePower? earnedPower = null, int obstaclesDestroyed = 0)
-        { Result = result; Removed = removed; Cascades = cascades; Points = points; Shuffled = shuffled; EarnedPower = earnedPower; ObstaclesDestroyed = obstaclesDestroyed; }
+            int points = 0, bool shuffled = false, PuzzlePower? earnedPower = null, int obstaclesDestroyed = 0, List<PuzzleCascade> frames = null)
+        { Result = result; Removed = removed; Cascades = cascades; Points = points; Shuffled = shuffled; EarnedPower = earnedPower; ObstaclesDestroyed = obstaclesDestroyed; Frames = (frames ?? new List<PuzzleCascade>()).AsReadOnly(); }
     }
 
     // Motor match-3 independente do Unity e da carteira. Coordenadas: linha 0 no topo.
@@ -269,15 +289,26 @@ namespace PandinhaX.Core
                 throw new InvalidOperationException("Não foi possível gerar tabuleiro jogável.");
         }
 
-        private void DropAndRefill()
+        private int[,] DropAndRefill()
         {
+            var distances=new int[Rows,Columns];
             for (int c = 0; c < Columns; c++)
             {
                 int write = Rows - 1;
                 for (int r = Rows - 1; r >= 0; r--)
-                    if (cells[r,c] >= 0) cells[write--,c] = cells[r,c];
-                while (write >= 0) cells[write--,c] = random.Next(FruitCount);
+                    if (cells[r,c] >= 0)
+                    {
+                        distances[write,c]=write-r;
+                        cells[write--,c]=cells[r,c];
+                    }
+                int missing=write+1;
+                while (write >= 0)
+                {
+                    distances[write,c]=missing;
+                    cells[write--,c]=random.Next(FruitCount);
+                }
             }
+            return distances;
         }
 
         // Premia uma carga por troca: 5 em linha > cruzamento L/T > 4 em linha.
@@ -401,11 +432,14 @@ namespace PandinhaX.Core
         {
             int removed=0, cascades=0, points=0, destroyed=0;
             bool shuffled=false;
+            var frames=new List<PuzzleCascade>();
             while(match.Count>0 && cascades<100)
             {
                 cascades++;
                 removed+=match.Count;
-                points+=match.Count*10*Math.Min(cascades,5);
+                int stepPoints=match.Count*10*Math.Min(cascades,5);
+                points+=stepPoints;
+                var before=Snapshot();
                 destroyed+=DamageObstacles(match,directPower && cascades==1);
                 foreach(int i in match)
                 {
@@ -413,7 +447,8 @@ namespace PandinhaX.Core
                     collected[cells[r,c]]++;
                     cells[r,c]=-1;
                 }
-                DropAndRefill();
+                var distances=DropAndRefill();
+                frames.Add(new PuzzleCascade(before,Snapshot(),distances,match,stepPoints));
                 match=Matches();
             }
             Score+=points;
@@ -421,7 +456,7 @@ namespace PandinhaX.Core
             { Generate(); shuffled=true; }
             if(ObjectivesComplete) Status=PuzzleStatus.Won;
             else if(MovesLeft==0) Status=PuzzleStatus.Lost;
-            return new PuzzleMove(PuzzleSwapResult.Accepted,removed,cascades,points,shuffled,earned,destroyed);
+            return new PuzzleMove(PuzzleSwapResult.Accepted,removed,cascades,points,shuffled,earned,destroyed,frames);
         }
     }
 }
