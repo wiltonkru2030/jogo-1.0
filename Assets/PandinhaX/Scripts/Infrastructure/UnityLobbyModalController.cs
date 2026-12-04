@@ -19,7 +19,7 @@ namespace PandinhaX.Infrastructure
         [SerializeField] private UnitySaveController saves;
         [SerializeField] private LobbyModalBinding[] panels;
         [SerializeField] private CanvasGroup lobbyControls;
-        [SerializeField] private Text giftDescription, feedback;
+        [SerializeField] private Text giftDescription, feedback, giftFeedback;
         [SerializeField] private Button collectGiftButton;
         private bool initialized;
         private LobbyModal rendered = LobbyModal.None;
@@ -39,6 +39,7 @@ namespace PandinhaX.Infrastructure
             if (rendered != opening.Flow.Modal) Render();
         }
 
+        public void OpenDailyGift() { Open(LobbyModal.DailyGift); }
         public void OpenSettings() { Open(LobbyModal.Settings); }
         public void OpenAccount() { Open(LobbyModal.Account); }
         public void OpenInventory() { Open(LobbyModal.Inventory); }
@@ -70,8 +71,8 @@ namespace PandinhaX.Infrastructure
                 Close();
                 if (feedback != null) feedback.text = saved ? "Presente coletado!" : saves.LastError;
             }
-            else if (feedback != null)
-                feedback.text = result == RewardResult.WalletFull ? "Carteira cheia." :
+            else if (giftFeedback != null)
+                giftFeedback.text = result == RewardResult.WalletFull ? "Carteira cheia." :
                     result == RewardResult.AlreadyClaimed ? "Presente já coletado." : "Presente indisponível.";
         }
 
@@ -97,10 +98,10 @@ namespace PandinhaX.Infrastructure
             }
             if (rendered == LobbyModal.DailyGift && saves != null && saves.Session != null)
             {
+                if (giftFeedback != null) giftFeedback.text = "";
                 var rewards = saves.Session.Rewards;
                 if (giftDescription != null)
-                    giftDescription.text = "Dia " + rewards.NextGiftDay + ": " + rewards.NextGiftCoins +
-                        " moedas" + (rewards.NextGiftGems > 0 ? " e " + rewards.NextGiftGems + " diamantes" : "");
+                    giftDescription.text = "Sete coletas, sem perder seu progresso por faltar um dia.";
                 if (collectGiftButton != null)
                     collectGiftButton.interactable = rewards.IsGiftAvailable(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             }
