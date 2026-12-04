@@ -4,8 +4,8 @@ using UnityEngine.UI;
 
 namespace PandinhaX.Infrastructure
 {
-    // Preferências persistentes. Áudio separado, vibração e notificações serão
-    // ligados aos serviços reais nas respectivas etapas; não solicitar permissões aqui.
+    // Preferências persistentes; UnityGameAudio aplica os volumes e vibração.
+    // Qualidade gráfica e notificações ainda não possuem serviço de execução.
     public sealed class UnitySettingsPanel : MonoBehaviour
     {
         [SerializeField] private UnitySaveController saves;
@@ -56,7 +56,9 @@ namespace PandinhaX.Infrastructure
         public void SavePreferences()
         {
             if (Settings == null) return;
-            if (feedback != null) feedback.text = saves.TrySave() ? "Preferências salvas." : saves.LastError;
+            bool saved = saves.TrySave();
+            UnityGameAudio.Play(saved ? FeedbackCue.Click : FeedbackCue.Error);
+            if (feedback != null) feedback.text = saved ? "Preferências salvas." : saves.LastError;
         }
         private void UpdateLabels()
         {
