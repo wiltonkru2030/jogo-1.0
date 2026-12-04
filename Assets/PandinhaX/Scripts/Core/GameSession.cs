@@ -12,6 +12,7 @@ namespace PandinhaX.Core
         public WardrobeService Wardrobe { get; private set; }
         public ProgressionService Progression { get; private set; }
         public RewardService Rewards { get; private set; }
+        public NavigationService Navigation { get; private set; }
         public SaveLoadSource LoadSource { get; private set; }
 
         public GameSession(LocalSaveStore store, long now)
@@ -25,6 +26,7 @@ namespace PandinhaX.Core
             Progression = Economy.Progression;
             Rewards = Economy.Rewards;
             Wardrobe = new WardrobeService(Progress, Economy.Catalog);
+            Navigation = new NavigationService(Progress);
             Panda.Advance(now);
             Rewards.Refresh(now);
             // Persiste o relógio aplicado para não simular a mesma ausência de novo.
