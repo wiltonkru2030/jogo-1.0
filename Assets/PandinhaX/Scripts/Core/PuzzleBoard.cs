@@ -387,7 +387,7 @@ namespace PandinhaX.Core
                     AddCombo(targets,sa,sb,br,bc);
                 if(sa==PuzzleSpecial.Rainbow && sb==PuzzleSpecial.None) AddColor(targets,cells[ar,ac]);
                 if(sb==PuzzleSpecial.Rainbow && sa==PuzzleSpecial.None) AddColor(targets,cells[br,bc]);
-                return Resolve(targets,null,true);
+                return Resolve(targets,null,true,skipRainbowAtA:sb==PuzzleSpecial.Rainbow?ar*Columns+ac:-1,skipRainbowAtB:sa==PuzzleSpecial.Rainbow?br*Columns+bc:-1);
             }
             if(boardPowers)
             {
@@ -511,7 +511,7 @@ namespace PandinhaX.Core
             int radius=a==PuzzleSpecial.Coconut||b==PuzzleSpecial.Coconut?1:0;
             for(int d=-radius;d<=radius;d++){AddRow(set,r+d);AddColumn(set,c+d);}
         }
-        private bool ExpandSpecials(HashSet<int> set)
+        private bool ExpandSpecials(HashSet<int> set,int skipRainbowAtA,int skipRainbowAtB)
         {
             var queue=new Queue<int>(set);var triggered=new HashSet<int>();
             while(queue.Count>0)
@@ -524,7 +524,7 @@ namespace PandinhaX.Core
                     case PuzzleSpecial.RocketHorizontal:AddRow(added,r);break;
                     case PuzzleSpecial.RocketVertical:AddColumn(added,c);break;
                     case PuzzleSpecial.Coconut:AddSquare(added,r,c,1);break;
-                    case PuzzleSpecial.Rainbow:AddColor(added,MostCommonColor());break;
+                    case PuzzleSpecial.Rainbow:if(i!=skipRainbowAtA&&i!=skipRainbowAtB)AddColor(added,MostCommonColor());break;
                 }
                 foreach(int target in added)if(set.Add(target))queue.Enqueue(target);
             }
@@ -564,7 +564,7 @@ namespace PandinhaX.Core
             RegenerateKeepingSpecials();
         }
 
-        private PuzzleMove Resolve(HashSet<int> match, PuzzlePower? earned, bool directPower = false, int createdAt = -1, PuzzleSpecial createdSpecial = PuzzleSpecial.None)
+        private PuzzleMove Resolve(HashSet<int> match, PuzzlePower? earned, bool directPower = false, int createdAt = -1, PuzzleSpecial createdSpecial = PuzzleSpecial.None, int skipRainbowAtA = -1, int skipRainbowAtB = -1)
         {
             int removed=0, cascades=0, points=0, destroyed=0;
             bool shuffled=false;
@@ -572,7 +572,7 @@ namespace PandinhaX.Core
             while(match.Count>0 && cascades<100)
             {
                 cascades++;
-                bool activated=ExpandSpecials(match);
+                bool activated=ExpandSpecials(match,cascades==1?skipRainbowAtA:-1,cascades==1?skipRainbowAtB:-1);
                 var beforeSpecials=SpecialSnapshot();
                 if(cascades==1 && createdAt>=0) match.Remove(createdAt);
                 removed+=match.Count;
