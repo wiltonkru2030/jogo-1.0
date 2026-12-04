@@ -53,3 +53,6 @@ Código inicial dos cinco ambientes, setas/menu, transições do fundo, splash/l
 
 ### Atualização: base Unity e gerador
 ProjectVersion.txt (6000.3.0f1), manifest de pacotes, UnityPandaHud, UnitySafeArea e PandinhaSceneBuilder adicionados. Geração da cena, importação, ProjectSettings restantes, .meta e testes Unity ainda dependem de abrir o Editor. Testes anteriores de navegação passaram (47250917324). Ver [CONFIGURACAO-UNITY](CONFIGURACAO-UNITY.md). Próxima etapa: interfaces funcionais de loja/inventário, ações de cuidado, guarda-roupa e configurações.
+
+### Atualização: loja e inventário visual
+Código dos painéis reutilizáveis, filtros, paginação, compra, uso por ambiente e equipar/despir, com 59 imagens associadas e cupcake faltante. Gerador atualizado. Ainda sem cena/Unity executados, sequência animada de cuidados e provador completo. Próxima etapa: configurações interativas, missões/conquistas visuais e calendário completo. Ver [LOJA-INVENTARIO-E-CUIDADOS](LOJA-INVENTARIO-E-CUIDADOS.md).
