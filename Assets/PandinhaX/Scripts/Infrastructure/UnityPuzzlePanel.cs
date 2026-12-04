@@ -30,6 +30,8 @@ namespace PandinhaX.Infrastructure
         private PuzzlePower? selectedPower;
         private bool wired;
         private float nextTap;
+        private Vector2 lastGridSize;
+        private int lastColumns, lastRows;
         private PuzzleCampaign Campaign => saves == null || saves.Session == null ? null : saves.Session.Puzzle;
         private PuzzleBoard Board => Campaign?.ActiveBoard;
         private static readonly string[] FruitNames = {"Maçã","Banana","Uva","Laranja","Pera","Morango","Melancia","Abacaxi","Pêssego"};
@@ -46,12 +48,14 @@ namespace PandinhaX.Infrastructure
             if (Board == null) StartLevel(Campaign.Unlocked);
             else { level = Campaign.ActiveLevel.Id; ClearSelection(); Refresh(); }
         }
-        private void OnRectTransformDimensionsChange() { if (Board != null) Resize(); }
+        private void LateUpdate() { if (Board != null) Resize(); }
         private void Resize()
         {
             if (grid == null || Board == null) return;
             int n = Board.Columns;
             var rect = ((RectTransform)grid.transform).rect;
+            if (lastGridSize == rect.size && lastColumns == n && lastRows == Board.Rows) return;
+            lastGridSize = rect.size; lastColumns = n; lastRows = Board.Rows;
             float size = Mathf.Max(1, Mathf.Min((rect.width - (n-1)*grid.spacing.x)/n,
                 (rect.height - (Board.Rows-1)*grid.spacing.y)/Board.Rows));
             grid.constraintCount = n; grid.cellSize = new Vector2(size,size);
@@ -129,8 +133,8 @@ namespace PandinhaX.Infrastructure
         {
             var b=Board;if(b==null)return;
             Resize();
-            title.text="Puzzle de Frutas · Fase "+level+" / "+PuzzleLevels.Count;
-            status.text="Pontos "+b.Score+" / "+b.TargetScore+"   |   Movimentos "+b.MovesLeft;
+            title.text="Puzzle de Frutas · Fase "+level+" / "+PuzzleLevels.Count+"  ·  Estrelas "+Campaign.Stars(level)+"/3";
+            status.text="Pontos "+b.Score+" / "+b.TargetScore+"  |  Movimentos "+b.MovesLeft+"  |  Recorde "+Campaign.BestScore(level);
             var targets=new List<string>();
             for(int i=0;i<b.FruitCount;i++) if(b.FruitTarget((PuzzleFruit)i)>0)
                 targets.Add(FruitNames[i]+" "+b.FruitCollected((PuzzleFruit)i)+"/"+b.FruitTarget((PuzzleFruit)i));
