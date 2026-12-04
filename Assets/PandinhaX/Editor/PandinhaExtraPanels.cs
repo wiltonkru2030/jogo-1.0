@@ -27,7 +27,7 @@ namespace PandinhaX.EditorTools
             var controller = panel.AddComponent<UnitySettingsPanel>();
             Label(b, "Title", "Configurações", .04f, .87f, .75f, .98f, 48, Dark);
             MakeButton(b, "Close", "Fechar", .80f, .89f, .97f, .97f, modals.Close);
-            Label(b, "Info", "Preferências locais • áudio e vibração serão aplicados quando os serviços estiverem disponíveis.", .04f,.77f,.96f,.87f, 25, Dark);
+            Label(b, "Info", "Áudio e vibração • sons provisórios; qualidade gráfica é preferência local.", .04f,.77f,.96f,.87f, 25, Dark);
             Label(b, "Music", "Música", .04f, .65f, .25f, .75f, 32, Dark);
             var music = PreferenceSlider(b, "Music slider", .28f,.66f,.78f,.74f);
             var mv = Label(b, "Music value", "", .80f,.65f,.96f,.75f,32,Dark);
