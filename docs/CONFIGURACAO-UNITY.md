@@ -21,3 +21,5 @@ Gerador e scripts Unity ainda não compilados nem executados; CI .NET testa núc
 Atualização: gerador também monta loja e inventário com seis cartões por página, filtros, 59 sprites e ações por ambiente. Ver [interfaces](LOJA-INVENTARIO-E-CUIDADOS.md). O gerador continua sem sobrescrever Boot existente.
 
 Atualização: gerador monta também nove modais, incluindo ajustes persistentes, informações de conta visitante/ajuda/privacidade, missões, conquistas e calendário. Ver [configurações e recompensas](CONFIGURACOES-E-RECOMPENSAS-VISUAIS.md). Áudio e permissões ainda não integrados.
+
+Atualização: volumes de música/efeitos e vibração ligados ao serviço UnityGameAudio. Sons sintetizados provisórios, validação em aparelho pendente; qualidade gráfica permanece preferência. Ver [áudio](AUDIO-E-VIBRACAO.md).
