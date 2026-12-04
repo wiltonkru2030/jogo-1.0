@@ -50,3 +50,6 @@ Lógica inicial de sete coletas diárias sem perda de ciclo por ausência, cinco
 
 ### Atualização: navegação e abertura
 Código inicial dos cinco ambientes, setas/menu, transições do fundo, splash/loading por etapas reais, boas-vindas, visitante, lobby e modal de prêmio diário. Rotas de conta/configurações, loja, inventário e conquistas preparadas, sem interfaces finais. Testes de recompensas anteriores aprovados. Novo NavigationSmoke a confirmar. Ver [NAVEGACAO-E-ABERTURA](NAVEGACAO-E-ABERTURA.md). Próxima etapa: configuração do projeto Unity e montagem automatizada da primeira cena com HUD, Panda e controles existentes.
+
+### Atualização: base Unity e gerador
+ProjectVersion.txt (6000.3.0f1), manifest de pacotes, UnityPandaHud, UnitySafeArea e PandinhaSceneBuilder adicionados. Geração da cena, importação, ProjectSettings restantes, .meta e testes Unity ainda dependem de abrir o Editor. Testes anteriores de navegação passaram (47250917324). Ver [CONFIGURACAO-UNITY](CONFIGURACAO-UNITY.md). Próxima etapa: interfaces funcionais de loja/inventário, ações de cuidado, guarda-roupa e configurações.
