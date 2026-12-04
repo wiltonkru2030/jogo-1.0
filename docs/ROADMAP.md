@@ -1,5 +1,5 @@
 # Roteiro de desenvolvimento — Pandinha X
-03/12/2026. Todas as etapas de programação ainda pendentes no inventário inicial.
+03/12/2026. Inventário inicial: programação pendente. Atualização: núcleo de necessidades e sono em C# iniciado antes da configuração do editor; ainda sem compilação ou testes executados.
 
 ## MVP jogável offline
 | Ordem | Entrega | Aceitação |
@@ -29,3 +29,6 @@ Expansão online opcional: autenticação Google/Apple conforme plataforma, vinc
 ## Engenharia
 Trabalhar na main, commits pequenos e descritivos, preservar 170 arquivos de arte. Não commitar Library, Temp, Logs, builds ou segredos. Registrar versão Unity e instruções. Código organizado e comentado onde regras não forem óbvias. MVP sem servidor obrigatório; usar placeholders temporários identificados quando necessário. Teste/build só concluído com evidência de execução. Revisar erros, UX, transições, desempenho, salvamento e consumo antes de release.
 Decisões abertas: versão exata do Unity, balanceamento, monetização, nuvem, público-alvo, licenças e voz. Não impedem iniciar projeto e navegação.
+
+## Antecipação do núcleo
+Iniciados PandaState, PandaSimulation e PandaBalance em Assets/PandinhaX/Scripts/Core, mais testes de fumaça em tests/CoreSmoke e .gitignore. Etapas 5, 6 e 10 parcialmente antecipadas somente na lógica de domínio (carinho, necessidades e sono). Faltam inventário, economia, serialização em disco, integração visual, cenas e compilação. Nenhuma etapa completa ainda.
