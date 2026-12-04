@@ -44,3 +44,6 @@ Catálogo lógico expandido para 60 itens (20 alimentos, 5 bebidas, 8 higiene, 1
 
 ### Atualização: guarda-roupa e progressão
 Código inicial de equipar/despir, prévia e caminhos de sprites existentes, XP por cuidado, 50 níveis provisórios, recompensas automáticas e save v3. Corrigido uso de identificador antigo no cooldown dos reutilizáveis, causa da falha CI anterior. Testes ampliados. Não concluídos: cena/UI, animações, balanceamento, Android. Ver [GUARDA-ROUPA-E-PROGRESSAO](GUARDA-ROUPA-E-PROGRESSAO.md). Próxima etapa: recompensa diária, missões e conquistas.
+
+### Atualização: recompensas, missões e conquistas
+Lógica inicial de sete coletas diárias sem perda de ciclo por ausência, cinco missões diárias e sete conquistas, contadores de ações válidas, proteção contra coletas repetidas e save v4. Testes de progressão anteriores aprovados (47249431475); novos testes a confirmar. UI, modais, integração de cena e sincronização SuperDB pendentes. Ver [documentação](RECOMPENSAS-MISSOES-E-CONQUISTAS.md). Próxima etapa: navegação, fluxo de abertura e configuração de cenas Unity, incluindo integração da loja visual.
