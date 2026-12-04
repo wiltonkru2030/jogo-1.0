@@ -9,6 +9,7 @@ Interação por toque, moedas, itens, fome, sede, sono, higiene, alegria e saúd
 - [Especificação funcional](docs/PROJETO.md)
 - [Inventário de arte e pendências](docs/ARTE-E-PENDENCIAS.md)
 - [Roteiro de implementação e testes](docs/ROADMAP.md)
+- [Fluxo de abertura, conta e configurações](docs/FLUXO-DE-ABERTURA-E-CONTA.md)
 - [Catálogo histórico das referências do Panda](docs/catalogo-panda.md)
 
 ## Estado verificado em 03/12/2026
