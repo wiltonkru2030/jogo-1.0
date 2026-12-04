@@ -79,6 +79,7 @@ namespace PandinhaX.Core
             if (Screen != OpeningScreen.Lobby || Modal != LobbyModal.None || modal == LobbyModal.None ||
                 !Enum.IsDefined(typeof(LobbyModal), modal)) return false;
             Modal = modal;
+            if (modal == LobbyModal.DailyGift) dailyPromptShown = true;
             return true;
         }
 
