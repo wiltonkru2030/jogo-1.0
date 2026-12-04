@@ -151,6 +151,29 @@ internal static class PuzzleSmoke
         catch(ArgumentException){invalid=true;}
         Check(invalid,"fruta fora da fase");
         Console.WriteLine("Puzzle: seis obstáculos e objetivos verificados.");
+        for(int level=1;level<=PuzzleLevels.Count;level++)
+        {
+            var config=PuzzleLevels.Get(level);
+            var board=config.CreateBoard(1000+level);
+            Check(config.Id==level && Stable(board) && board.MovesLeft==config.Moves &&
+                board.ObstaclesRemaining==config.Obstacles.Count,"fase "+level);
+            Check(board.TryFindMove(out _,out _,out _,out _),"fase sem jogada "+level);
+            foreach(var goal in config.Goals) Check(board.FruitTarget(goal.Key)==goal.Value,"meta da fase");
+        }
+        var campaign=new PuzzleCampaign();
+        Check(campaign.Unlocked==1 && !campaign.TryStart(2,1) && !campaign.RecordWin(),"bloqueio inicial");
+        Check(campaign.TryStart(1,42) && !campaign.RecordWin(),"não premiar partida aberta");
+        var active=campaign.ActiveBoard;
+        while(active.Status==PuzzleStatus.Playing)
+        {
+            Check(active.TryFindMove(out int la,out int lb,out int lc,out int ld),"dica de campanha");
+            active.TrySwap(la,lb,lc,ld);
+        }
+        Check(active.Status==PuzzleStatus.Won && campaign.RecordWin(),"vitória da primeira fase");
+        Check(campaign.Unlocked==2 && campaign.Stars(1)>=1 && campaign.BestScore(1)==active.Score,"progresso");
+        Check(!campaign.RecordWin() && campaign.TryStart(2,42) && !campaign.TryStart(3,42),"registro único e desbloqueio");
+        Console.WriteLine("Puzzle: 100 fases inicializadas; desbloqueio e estrelas verificados.");
+
 
         Console.WriteLine("Puzzle: 50 sementes, 500 jogadas e vitória verificados.");
     }
