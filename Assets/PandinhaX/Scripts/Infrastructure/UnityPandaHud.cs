@@ -85,7 +85,7 @@ namespace PandinhaX.Infrastructure
         public void Pet()
         {
             if (!CanAct()) return;
-            if (saves.Session.Pet(DateTimeOffset.UtcNow.ToUnixTimeSeconds())) Saved("Panda adorou o carinho!");
+            if (saves.Session.Pet(DateTimeOffset.UtcNow.ToUnixTimeSeconds())) Saved("Panda adorou o carinho!", FeedbackCue.Pet);
             else Message("Panda precisa de um instante.");
         }
 
@@ -96,14 +96,16 @@ namespace PandinhaX.Infrastructure
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             if (s.Progress.Panda.Sleeping)
             {
-                if (s.Panda.Wake(now)) Saved("Panda acordou!");
+                if (s.Panda.Wake(now)) Saved("Panda acordou!", FeedbackCue.Wake);
             }
-            else if (s.Navigation.Current.Id == "bedroom" && s.Panda.StartSleep(now)) Saved("Boa noite, Panda!");
+            else if (s.Navigation.Current.Id == "bedroom" && s.Panda.StartSleep(now)) Saved("Boa noite, Panda!", FeedbackCue.Sleep);
         }
 
-        private void Saved(string message)
+        private void Saved(string message, FeedbackCue cue)
         {
-            Message(saves.TrySave() ? message : saves.LastError);
+            bool saved = saves.TrySave();
+            UnityGameAudio.Play(saved ? cue : FeedbackCue.Error);
+            Message(saved ? message : saves.LastError);
             Refresh();
         }
 
