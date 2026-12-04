@@ -21,6 +21,7 @@ namespace PandinhaX.Infrastructure
         [SerializeField] private UnitySaveController saves;
         [SerializeField] private UnityOpeningController opening;
         [SerializeField] private GridLayoutGroup grid;
+        [SerializeField] private GameObject gameView, mapView;
         [SerializeField] private PuzzleCellView[] cells;
         [SerializeField] private Sprite[] fruits, obstacles;
         [SerializeField] private Button[] powers;
@@ -52,10 +53,9 @@ namespace PandinhaX.Infrastructure
                 wired = true;
             }
             if (Campaign == null) return;
-            if (Board == null) StartLevel(Campaign.Unlocked);
-            else { level = Campaign.ActiveLevel.Id; ClearSelection(); ResetFruitVisuals(); Refresh(); }
+            OpenMap();
         }
-        private void LateUpdate() { if (!swapping && Board != null) Resize(); }
+        private void LateUpdate() { if (IsOpen && !swapping && Board != null) Resize(); }
         private void Resize()
         {
             if (grid == null || Board == null) return;
@@ -68,10 +68,36 @@ namespace PandinhaX.Infrastructure
             grid.constraintCount = n; grid.cellSize = new Vector2(size,size);
         }
         private void ClearSelection() { selected = hintA = hintB = -1; selectedPower = null; }
-        private bool IsOpen => opening != null && opening.Flow.Modal == LobbyModal.Puzzle && opening.Flow.Screen == OpeningScreen.Lobby;
+        private bool ModalOpen => opening != null && opening.Flow.Modal == LobbyModal.Puzzle && opening.Flow.Screen == OpeningScreen.Lobby;
+        private bool IsOpen => ModalOpen && (gameView == null || gameView.activeSelf);
+
+        public void OpenMap()
+        {
+            if (!ModalOpen || swapping || Campaign == null || mapView == null || gameView == null) return;
+            ClearSelection();
+            gameView.SetActive(false);
+            mapView.SetActive(true);
+        }
+
+        public void PlayFromMap(int id)
+        {
+            if (!ModalOpen || swapping || Campaign == null || mapView == null || !mapView.activeSelf || !Campaign.CanStart(id)) return;
+            bool pending=Board!=null && Board.Status==PuzzleStatus.Won && !Campaign.Recorded;
+            bool resume=Board!=null && Campaign.ActiveLevel.Id==id && Board.Status==PuzzleStatus.Playing;
+            mapView.SetActive(false);
+            gameView.SetActive(true);
+            if(pending || resume)
+            {
+                level=Campaign.ActiveLevel.Id; ClearSelection(); ResetFruitVisuals();
+                if(pending) FinishWin(); else feedback.text="Partida retomada.";
+                Refresh(); return;
+            }
+            StartLevel(id);
+        }
         private void StartLevel(int id)
         {
             if (Campaign == null || !Campaign.TryStart(id, Guid.NewGuid().GetHashCode())) return;
+            ResetFruitVisuals();
             level = id; ClearSelection(); feedback.text = "Deslize uma fruta para combinar três ou mais."; Refresh();
         }
         public void Retry()
