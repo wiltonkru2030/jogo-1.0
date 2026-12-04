@@ -25,7 +25,7 @@ namespace PandinhaX.Core
             Obstacles=obstacles.AsReadOnly();
         }
         public PuzzleBoard CreateBoard(int seed) =>
-            new PuzzleBoard(seed,Size,Size,FruitCount,Moves,TargetScore,Goals,Obstacles);
+            new PuzzleBoard(seed,Size,Size,FruitCount,Moves,TargetScore,Goals,Obstacles,boardPowers:true);
         internal int Stars(PuzzleBoard board)
         {
             if(board==null || board.Status!=PuzzleStatus.Won) return 0;
