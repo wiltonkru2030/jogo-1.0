@@ -33,7 +33,8 @@ namespace PandinhaX.EditorTools
             Transform b;
             var panel=ModalCard(parent,"Puzzle",out b);
             var controller=panel.AddComponent<UnityPuzzlePanel>();
-            var title=Label(b,"Title","Puzzle de Frutas",.025f,.90f,.79f,.99f,40,Dark);
+            var title=Label(b,"Title","Puzzle de Frutas",.025f,.90f,.62f,.99f,40,Dark);
+            MakeButton(b,"Map","Fases",.64f,.91f,.80f,.985f,controller.OpenMap);
             MakeButton(b,"Exit","Voltar",.82f,.91f,.975f,.985f,modals.Close);
             var status=Label(b,"Status","",.025f,.82f,.70f,.90f,28,Dark);
             var goals=Label(b,"Goals","",.025f,.74f,.70f,.82f,25,Dark);
@@ -67,7 +68,8 @@ namespace PandinhaX.EditorTools
             var retry=MakeButton(b,"Retry","Reiniciar",.73f,.08f,.97f,.16f,controller.Retry);
             var next=MakeButton(b,"Next","Próxima fase",.73f,.005f,.97f,.075f,controller.NextLevel);
             var feedback=Label(b,"Feedback","",.025f,.02f,.70f,.12f,26,Dark);
-            Bind(controller,"saves",saves,"opening",opening,"grid",grid,"title",title,"status",status,"goals",goals,"feedback",feedback,"next",next,"nextText",next.GetComponentInChildren<Text>(),"retry",retry);
+            var map=BuildPuzzleMap(panel.transform,saves,controller,modals);
+            Bind(controller,"gameView",b.gameObject,"mapView",map,"saves",saves,"opening",opening,"grid",grid,"title",title,"status",status,"goals",goals,"feedback",feedback,"next",next,"nextText",next.GetComponentInChildren<Text>(),"retry",retry);
             var so=new SerializedObject(controller);
             var list=so.FindProperty("cells");list.arraySize=cells.Length;
             for(int i=0;i<cells.Length;i++)
