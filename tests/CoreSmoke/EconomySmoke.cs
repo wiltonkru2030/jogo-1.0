@@ -50,7 +50,7 @@ internal static class EconomySmoke
         legacy.Wallet = null;
         legacy.Panda.Joy = 37f;
         legacy.Validate();
-        Check(legacy.Version == 2 && legacy.Panda.Joy == 37f && legacy.Wallet.Coins == 200,
+        Check(legacy.Version == GameSave.CurrentVersion && legacy.Panda.Joy == 37f && legacy.Wallet.Coins == 200,
             "Migração do save v1.");
         legacy.Wallet.Coins = 123;
         legacy.Validate();
