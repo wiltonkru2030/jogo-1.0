@@ -57,6 +57,7 @@ internal static class NavigationSmoke
             returning.AcceptSession(restored);
             returning.LobbyPrepared();
             Check(returning.Screen == OpeningScreen.Lobby && restored.Navigation.Current.Id == "living_room", "Retorno sem boas-vindas.");
+            Check(returning.OpenModal(LobbyModal.DailyGift) && returning.CloseModal() && !returning.TryShowDailyGift(Start, false), "Calendário manual não deve disparar novo pop-up.");
             Console.WriteLine("Pandinha X: testes de navegação e abertura concluídos.");
         }
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
