@@ -36,3 +36,7 @@ Criar projeto Unity 2D na raiz sem sobrescrever arte. Definir versão LTS, orien
 - `InventoryState`, `WalletState`, `ItemCatalog`, `EconomyService`: inventário, moedas, diamantes, compras e uso de itens; save v2 com migração. Catálogo lógico de 60 itens, testes anteriores aprovados no CI; validação da expansão e mapeamento de sprites pendentes.
 
 Backend escolhido: SuperDB PandaX para autenticação e sincronização futura, mantendo save local offline.
+
+## Catálogo de imagens
+
+[Consulte todos os arquivos de arte e seus nomes anteriores](docs/catalogo-geral-imagens.md).
