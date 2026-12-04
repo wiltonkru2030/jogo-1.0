@@ -13,6 +13,8 @@ namespace PandinhaX.Core
         public ProgressionService Progression { get; private set; }
         public RewardService Rewards { get; private set; }
         public NavigationService Navigation { get; private set; }
+        public PuzzleCampaign Puzzle { get; private set; }
+        public TutorialGuide Tutorial { get; private set; }
         public SaveLoadSource LoadSource { get; private set; }
 
         public GameSession(LocalSaveStore store, long now)
@@ -27,6 +29,8 @@ namespace PandinhaX.Core
             Rewards = Economy.Rewards;
             Wardrobe = new WardrobeService(Progress, Economy.Catalog);
             Navigation = new NavigationService(Progress);
+            Puzzle = new PuzzleCampaign(Progress.Puzzle, Economy);
+            Tutorial = new TutorialGuide(Progress);
             Panda.Advance(now);
             Rewards.Refresh(now);
             // Persiste o relógio aplicado para não simular a mesma ausência de novo.
@@ -40,6 +44,7 @@ namespace PandinhaX.Core
             if (!Panda.Pet(now)) return false;
             Progression.AwardPet(now);
             Rewards.Record(CareActivity.Pet, now);
+            Tutorial.RecordPet();
             return true;
         }
 
