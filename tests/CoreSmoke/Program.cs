@@ -61,5 +61,6 @@ internal static class Program
         SaveSmoke.Run();
         EconomySmoke.Run();
         CatalogSmoke.Run();
+        ProgressionSmoke.Run();
     }
 }
