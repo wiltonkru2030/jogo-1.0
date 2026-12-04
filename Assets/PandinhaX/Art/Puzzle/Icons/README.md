@@ -21,4 +21,4 @@ Referenciar os sprites existentes em `Assets/PandinhaX/Art/Food/` (maca, banana,
 - Nomes em português, minúsculos, sem acentos, com underscores.
 - Importação Unity: Sprite (2D and UI), Single; agrupar em Sprite Atlas quando aplicável.
 
-A pasta foi criada para receber os novos arquivos. Os sprites do pacote ZIP ainda não foram importados nem validados no Unity.
+A pasta contém 48 ícones individuais. A folha de apresentação foi separada em [prévia do puzzle](../../../../../docs/referencias/previa_puzzle.png), fora dos assets do Unity. A validação visual e de importação no Unity permanece necessária.
