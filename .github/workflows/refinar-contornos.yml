@@ -1,0 +1,32 @@
+name: Refinar contornos Panda e robo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/refinar_contornos.py'
+      - '.github/workflows/refinar-contornos.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  refinar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: revisao-recortes
+          run-id: 47250706249
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recortes-anteriores
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'rembg[cpu]==2.0.74'
+      - run: python tools/refinar_contornos.py --previous "$RUNNER_TEMP/recortes-anteriores" --output "$RUNNER_TEMP/contornos"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contornos-refinados
+          path: ${{ runner.temp }}/contornos
