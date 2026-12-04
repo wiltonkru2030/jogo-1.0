@@ -43,6 +43,8 @@ internal static class NavigationSmoke
             Check(opening.ContinueAsGuest() && session.Progress.WelcomeCompleted && opening.Screen == OpeningScreen.Lobby, "Visitante.");
             Check(!opening.TryShowDailyGift(Start, true), "Recompensa interrompeu tutorial.");
             Check(opening.OpenModal(LobbyModal.Settings) && !opening.OpenModal(LobbyModal.Shop), "Modais concorrentes.");
+            Check(opening.OpenSettingsChild(LobbyModal.Account) && opening.Modal == LobbyModal.Account, "Minha conta.");
+            Check(opening.CloseModal() && opening.Modal == LobbyModal.Settings, "Retorno a configurações.");
             Check(!opening.TryShowDailyGift(Start, false) && opening.CloseModal(), "Recompensa sobre configurações.");
             Check(opening.TryShowDailyGift(Start, false) && opening.Modal == LobbyModal.DailyGift, "Recompensa disponível.");
             Check(opening.CloseModal() && !opening.TryShowDailyGift(Start, false), "Pop-up repetido.");
