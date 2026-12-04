@@ -16,5 +16,7 @@
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/EconomyService.cs" Link="EconomyService.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/ProgressionService.cs" Link="ProgressionService.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/WardrobeService.cs" Link="WardrobeService.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/RewardState.cs" Link="RewardState.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/RewardService.cs" Link="RewardService.cs" />
   </ItemGroup>
 </Project>
