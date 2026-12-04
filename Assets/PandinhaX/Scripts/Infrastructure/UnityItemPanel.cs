@@ -162,6 +162,8 @@ namespace PandinhaX.Infrastructure
         {
             bool saved = result == EconomyResult.Success && saves.TrySave();
             UnityGameAudio.Play(saved ? cue : FeedbackCue.Error);
+            if (saved && !shop && opening != null && opening.Flow.CloseModal())
+                UnityPandaAnimator.React(cue);
             Say(result == EconomyResult.Success ? (saved ? success : saves.LastError) : ItemPresentation.Message(result));
             Refresh();
         }
