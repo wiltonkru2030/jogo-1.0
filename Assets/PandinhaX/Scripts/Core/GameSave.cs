@@ -31,11 +31,13 @@ namespace PandinhaX.Core
     [Serializable]
     public sealed class GameSave
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
         // Sem valor padrão: versões ausentes devem ser rejeitadas pelo codec.
         public int Version;
         public PandaState Panda;
         public GameSettings Settings;
+        public InventoryState Inventory;
+        public WalletState Wallet;
         public bool WelcomeCompleted;
         public bool TutorialCompleted;
         public string CurrentRoom;
@@ -47,6 +49,8 @@ namespace PandinhaX.Core
                 Version = CurrentVersion,
                 Panda = PandaState.Create(now),
                 Settings = new GameSettings(),
+                Inventory = InventoryState.Starter(),
+                Wallet = new WalletState(),
                 CurrentRoom = "living_room",
                 EquippedOutfit = "default"
             };
@@ -56,11 +60,21 @@ namespace PandinhaX.Core
         {
             if (Version > CurrentVersion || (Panda != null && Panda.Version > PandaState.CurrentVersion))
                 throw new SaveVersionException("Progresso criado por uma versão mais recente do jogo.");
-            if (Version != CurrentVersion || Panda == null || Settings == null ||
+            // Migração do save anterior: preserva o Panda e concede o kit inicial uma vez.
+            if (Version == 1 && Panda != null && Settings != null &&
+                Panda.Version == PandaState.CurrentVersion && Panda.LastUpdatedUnixSeconds > 0)
+            {
+                Inventory = InventoryState.Starter();
+                Wallet = new WalletState();
+                Version = CurrentVersion;
+            }
+            if (Version != CurrentVersion || Panda == null || Settings == null || Inventory == null || Wallet == null ||
                 Panda.Version != PandaState.CurrentVersion || Panda.LastUpdatedUnixSeconds <= 0)
                 throw new SaveDataException("Estrutura de progresso inválida.");
             Panda.Normalize();
             Settings.Normalize();
+            Inventory.Validate();
+            Wallet.Validate();
             switch (CurrentRoom)
             {
                 case "living_room": case "kitchen": case "bathroom": case "bedroom": case "wardrobe":
