@@ -8,5 +8,8 @@
   <ItemGroup>
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/PandaState.cs" Link="PandaState.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/PandaSimulation.cs" Link="PandaSimulation.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/GameSave.cs" Link="GameSave.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/LocalSaveStore.cs" Link="LocalSaveStore.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/GameSession.cs" Link="GameSession.cs" />
   </ItemGroup>
 </Project>
