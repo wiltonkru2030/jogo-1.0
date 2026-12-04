@@ -64,6 +64,47 @@ internal static class PuzzleSmoke
         Check(winner.TryFindMove(out int a,out int b1,out int c1,out int d),"dica vitória");
         winner.TrySwap(a,b1,c1,d);
         Check(winner.Status==PuzzleStatus.Won,"vitória tem prioridade");
+        // Confere os poderes iniciais e o consumo único das cargas.
+        var manual=new PuzzleBoard(91,moves:25,targetScore:10000000);
+        Check(manual.TryUsePower((PuzzlePower)999,0,0).Result==PuzzleSwapResult.InvalidPower,"poder inválido");
+        Check(manual.TryUsePower(PuzzlePower.MarteloBambu,-1,0).Result==PuzzleSwapResult.InvalidPosition,"alvo inválido");
+        Check(manual.PowerCount(PuzzlePower.MarteloBambu)==1,"alvo inválido consumiu carga");
+        var hammer=manual.TryUsePower(PuzzlePower.MarteloBambu,0,0);
+        Check(hammer.Result==PuzzleSwapResult.Accepted && hammer.Removed>=1 && manual.PowerCount(PuzzlePower.MarteloBambu)==0,"martelo");
+        Check(manual.TryUsePower(PuzzlePower.MarteloBambu,0,0).Result==PuzzleSwapResult.NoPower,"carga duplicada");
+        var paw=manual.TryUsePower(PuzzlePower.PatadaPanda,0,0);
+        Check(paw.Result==PuzzleSwapResult.Accepted && paw.Removed>=4 && Stable(manual),"patada na borda");
+        var shuffle=manual.TryUsePower(PuzzlePower.FuracaoBambu,-1,-1);
+        Check(shuffle.Shuffled && shuffle.Points==0 && manual.MovesLeft==25 && Stable(manual),"furacão");
+        // Busca reproduzível por combinações premiadas e testa cada poder conquistado.
+        var seen=new System.Collections.Generic.HashSet<PuzzlePower>();
+        for(int seed=0;seed<200 && seen.Count<3;seed++)
+        {
+            var board=new PuzzleBoard(seed,fruitCount:4,moves:50,targetScore:10000000);
+            while(board.Status==PuzzleStatus.Playing && seen.Count<3)
+            {
+                Check(board.TryFindMove(out int ar,out int ac,out int br,out int bc),"dica em combo");
+                var move=board.TrySwap(ar,ac,br,bc);
+                if(!move.EarnedPower.HasValue || board.Status!=PuzzleStatus.Playing) continue;
+                var power=move.EarnedPower.Value;
+                int count=board.PowerCount(power), moves=board.MovesLeft;
+                int minimum=power==PuzzlePower.FogueteBambu?board.Rows:power==PuzzlePower.CocoExplosivo?9:1;
+                if(power==PuzzlePower.FrutaArcoIris)
+                {
+                    minimum=0;
+                    var fruit=board.Get(3,3);
+                    for(int r=0;r<board.Rows;r++)
+                        for(int c=0;c<board.Columns;c++)
+                            if(board.Get(r,c)==fruit) minimum++;
+                }
+                var used=board.TryUsePower(power,3,3,true);
+                Check(count>0 && used.Result==PuzzleSwapResult.Accepted && used.Removed>=minimum,"efeito de "+power);
+                Check(board.PowerCount(power)==count-1 && board.MovesLeft==moves && Stable(board),"consumo de "+power);
+                seen.Add(power);
+            }
+        }
+        Check(seen.Count==3,"não exercitou os três poderes conquistáveis");
+        Console.WriteLine("Puzzle: seis poderes exercitados.");
         Console.WriteLine("Puzzle: 50 sementes, 500 jogadas e vitória verificados.");
     }
 }
