@@ -6,6 +6,8 @@ on:
     paths:
       - 'ArtSource/Panda/**'
       - 'tools/remover_fundo.py'
+      - 'tools/auditar_imagens.py'
+      - 'Assets/PandinhaX/Art/**'
       - '.github/workflows/sprites.yml'
 permissions:
   contents: write
@@ -27,6 +29,12 @@ jobs:
         run: python -m pip install Pillow==11.3.0 numpy==2.2.6 scipy==1.15.3
       - name: Processar todas as imagens
         run: python tools/remover_fundo.py
+      - name: Auditar transparência de toda a arte
+        run: python tools/auditar_imagens.py --csv /tmp/auditoria-imagens.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-imagens
+          path: /tmp/auditoria-imagens.csv
       - name: Versionar sprites no próprio GitHub
         run: |
           git config user.name "github-actions[bot]"
