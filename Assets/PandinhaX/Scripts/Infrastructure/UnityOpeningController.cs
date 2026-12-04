@@ -46,10 +46,10 @@ namespace PandinhaX.Infrastructure
                 Flow.Fail("Não foi possível preparar os ambientes.");
                 Finish(); yield break;
             }
-            if (!Flow.LobbyPrepared() || !rooms.ShowCurrentImmediately())
+            saves.Session.Navigation.Select("living_room");
+            if (!rooms.ShowCurrentImmediately() || !Flow.LobbyPrepared())
             {
-                // A preparação verifica todos os sprites antes de concluir.
-                Debug.LogError("Não foi possível exibir o ambiente inicial.");
+                Flow.Fail("Não foi possível exibir o ambiente inicial.");
                 Finish(); yield break;
             }
             ShowProgress(1f, "Tudo pronto!");
