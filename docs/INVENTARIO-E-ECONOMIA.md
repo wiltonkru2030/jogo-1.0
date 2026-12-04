@@ -12,3 +12,5 @@ GameSave v2 contém carteira e inventário. Operações alteram o estado em mem�
 
 ## Testes
 EconomySmoke verifica compra, saldo insuficiente, quantidade inválida, pilha cheia, gemas, duplicatas, consumo, sono, brinquedo, cooldown, roupa e migração. SaveSmoke deve verificar carteira/inventário no round-trip. CI anterior ao catálogo expandido passou (run 47248351269). CatalogSmoke acrescenta contagem, unicidade, categorias, benefícios e reutilização; nova execução ainda a confirmar. Validação Unity/Android pendente.
+
+Atualização: save v3, ProgressionService e WardrobeService agora integrados. XP por uso bem-sucedido; compra e equipar são operações distintas. Corrigido cooldown dos reutilizáveis. Ver [guarda-roupa e progressão](GUARDA-ROUPA-E-PROGRESSAO.md).
