@@ -13,7 +13,7 @@ Interação por toque, moedas, itens, fome, sede, sono, higiene, alegria e saúd
 - [Catálogo histórico das referências do Panda](docs/catalogo-panda.md)
 
 ## Estado verificado em 03/12/2026
-170 arquivos gráficos em Assets/PandinhaX/Art, incluindo 15 brinquedos. Pasta VFX pronta, mas 15 imagens produzidas ainda não enviadas na verificação. O catálogo histórico de 66 fontes não é o inventário atual de sprites. Ainda não há projeto Unity completo, cenas, scripts de gameplay, testes executados ou APK.
+170 arquivos gráficos em Assets/PandinhaX/Art, incluindo 15 brinquedos. Pasta VFX pronta, mas 15 imagens produzidas ainda não enviadas na verificação. O catálogo histórico de 66 fontes não é o inventário atual de sprites. Ainda não há projeto Unity completo, cenas ou APK. O primeiro núcleo C# independente do Unity foi iniciado; testes de fumaça escritos, mas ainda não executados.
 
 ## Próxima etapa
 Criar projeto Unity 2D na raiz sem sobrescrever arte. Definir versão LTS, orientação landscape, importadores e primeira cena jogável. Pendências artísticas não bloqueiam o MVP.
@@ -23,3 +23,7 @@ Criar projeto Unity 2D na raiz sem sobrescrever arte. Definir versão LTS, orien
 - Assets/PandinhaX/Art: sprites e cenários para integração.
 - docs: planejamento e critérios de aceitação.
 - tools e .github/workflows: processamento existente de imagens.
+
+## Código antecipado
+- `Assets/PandinhaX/Scripts/Core/`: estado serializável do Panda, necessidades, simulação do tempo, sono e carinho.
+- `tests/CoreSmoke/`: verificações independentes, executar com `dotnet run --project tests/CoreSmoke/CoreSmoke.csproj` (SDK .NET 10). Ainda sem execução confirmada.
