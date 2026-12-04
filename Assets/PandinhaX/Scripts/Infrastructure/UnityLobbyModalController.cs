@@ -51,7 +51,7 @@ namespace PandinhaX.Infrastructure
         private void Open(LobbyModal modal)
         {
             if (opening == null || !HasPanel(modal)) return;
-            if (opening.Flow.OpenModal(modal)) Render();
+            if (opening.Flow.OpenModal(modal) || opening.Flow.OpenSettingsChild(modal)) Render();
         }
 
         public void Close()
