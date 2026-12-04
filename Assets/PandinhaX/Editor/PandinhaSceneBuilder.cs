@@ -16,7 +16,7 @@ using UnityEngine.UI;
 namespace PandinhaX.EditorTools
 {
     // Gera somente a cena inicial de protótipo. Não sobrescreve cenas existentes.
-    public static class PandinhaSceneBuilder
+    public static partial class PandinhaSceneBuilder
     {
         private const string ScenePath = "Assets/PandinhaX/Scenes/Boot.unity";
         private const string Art = "Assets/PandinhaX/Art/";
@@ -127,7 +127,8 @@ namespace PandinhaX.EditorTools
             var gems = Label(top.transform, "Gems", "10", .275f, .1f, .36f, .90f, 36, Dark);
             var level = Label(top.transform, "Level", "Nível 1", .40f, .38f, .60f, .96f, 34, Dark);
             var xp = Bar(top.transform, "XP", .40f, .14f, .60f, .28f);
-            var title = Label(top.transform, "Room title", "Sala", .65f, .1f, .98f, .9f, 36, Dark);
+            var title = Label(top.transform, "Room title", "Sala", .62f, .1f, .81f, .9f, 32, Dark);
+            MakeButton(top.transform, "Settings", "Ajustes", .82f, .12f, .98f, .88f, modals.OpenSettings);
 
             var stats = Box(c, "Needs", .79f, .25f, .98f, .83f);
             AddColor(stats, new Color32(244,235,232,235));
@@ -166,14 +167,28 @@ namespace PandinhaX.EditorTools
             var shopPanel = BuildItemPanel(safe.transform, true, save, opening, modals, itemArt);
             var inventoryPanel = BuildItemPanel(safe.transform, false, save, opening, modals, itemArt);
 
+            MakeButton(c, "Missions", "Missões", .025f, .31f, .19f, .42f, modals.OpenMissions);
+            MakeButton(c, "Achievements", "Conquistas", .025f, .19f, .19f, .30f, modals.OpenAchievements);
+            MakeButton(c, "Gift", "Presente", .70f, .12f, .96f, .22f, modals.OpenDailyGift);
+            var settingsPanel = BuildSettings(safe.transform, save, modals);
+            var missionsPanel = BuildRewardPanel(safe.transform, false, save, opening, modals);
+            var achievementsPanel = BuildRewardPanel(safe.transform, true, save, opening, modals);
+            var accountPanel = BuildInfoPanel(safe.transform, "Account", "Minha conta", "Você está jogando como visitante. Seu progresso é salvo neste aparelho. A vinculação de conta e o backup online pelo SuperDB serão disponibilizados em uma etapa futura.", modals);
+            var helpPanel = BuildInfoPanel(safe.transform, "Help", "Como jogar", "Toque no Panda para fazer carinho. Use o menu inferior para visitar os cômodos. Na cozinha, alimente e dê bebidas; no banheiro, cuide da higiene; na sala, use brinquedos; no quarto, durma e acorde; no guarda-roupa, equipe trajes. Consulte Meus itens, Loja e Missões.", modals);
+            var privacyPanel = BuildInfoPanel(safe.transform, "Privacy", "Privacidade", "Versão de desenvolvimento: progresso salvo localmente. Login, microfone e sincronização online ainda não estão ativos. A política de privacidade definitiva será disponibilizada antes da publicação.", modals);
+
             var gift = Panel(safe.transform, "Daily gift", new Color32(53,48,53,175));
-            var giftCard = Box(gift.transform, "Gift card", .27f, .17f, .73f, .83f);
+            gift.GetComponent<Image>().raycastTarget = true;
+            var giftCard = Box(gift.transform, "Gift card", .16f, .09f, .84f, .91f);
             AddColor(giftCard, Cream);
-            Label(giftCard.transform, "Title", "Presente diário!", .08f, .80f, .92f, .96f, 48, Dark);
-            ImageAt(giftCard.transform, "Gift icon", giftIcon, .31f, .34f, .69f, .80f);
-            var giftDescription = Label(giftCard.transform, "Reward", "", .08f, .22f, .92f, .36f, 34, Dark);
-            var collect = MakeButton(giftCard.transform, "Collect", "Coletar", .10f, .055f, .55f, .19f, modals.CollectGift);
-            MakeButton(giftCard.transform, "Close", "Depois", .59f, .055f, .90f, .19f, modals.Close);
+            Label(giftCard.transform, "Title", "Presente diário!", .12f, .87f, .88f, .98f, 48, Dark);
+            ImageAt(giftCard.transform, "Gift icon", giftIcon, .02f, .86f, .12f, .98f);
+            var giftDescription = Label(giftCard.transform, "Reward", "", .04f, .76f, .96f, .85f, 28, Dark);
+            var giftStatus = Label(giftCard.transform, "Calendar status", "", .04f, .14f, .96f, .22f, 26, Dark);
+            var giftFeedback = Label(giftCard.transform, "Gift feedback", "", .04f, .095f, .96f, .14f, 22, Dark);
+            var collect = MakeButton(giftCard.transform, "Collect", "Coletar", .10f, .02f, .55f, .095f, modals.CollectGift);
+            MakeButton(giftCard.transform, "Close", "Fechar", .59f, .02f, .90f, .095f, modals.Close);
+            BuildCalendar(gift, giftCard.transform, save, giftStatus, collect);
 
             Bind(opening, "saves", save, "rooms", rooms, "splash", splash, "loading", loading,
                 "welcome", welcome, "lobby", lobby, "error", error, "progress", progress, "status", status, "errorText", errorText);
@@ -195,15 +210,22 @@ namespace PandinhaX.EditorTools
             }
             hs.ApplyModifiedPropertiesWithoutUndo();
             Bind(modals, "opening", opening, "saves", save, "lobbyControls", controlsGroup,
-                "giftDescription", giftDescription, "feedback", feedback, "collectGiftButton", collect);
+                "giftDescription", giftDescription, "feedback", feedback, "giftFeedback", giftFeedback, "collectGiftButton", collect);
             var ms = new SerializedObject(modals);
-            list = ms.FindProperty("panels"); list.arraySize = 3;
+            list = ms.FindProperty("panels"); list.arraySize = 9;
             list.GetArrayElementAtIndex(0).FindPropertyRelative("id").intValue = (int)LobbyModal.DailyGift;
             list.GetArrayElementAtIndex(0).FindPropertyRelative("panel").objectReferenceValue = gift;
             list.GetArrayElementAtIndex(1).FindPropertyRelative("id").intValue = (int)LobbyModal.Shop;
             list.GetArrayElementAtIndex(1).FindPropertyRelative("panel").objectReferenceValue = shopPanel;
             list.GetArrayElementAtIndex(2).FindPropertyRelative("id").intValue = (int)LobbyModal.Inventory;
             list.GetArrayElementAtIndex(2).FindPropertyRelative("panel").objectReferenceValue = inventoryPanel;
+            var extraPanels = new[] { settingsPanel, missionsPanel, achievementsPanel, accountPanel, helpPanel, privacyPanel };
+            var extraIds = new[] { LobbyModal.Settings, LobbyModal.Missions, LobbyModal.Achievements, LobbyModal.Account, LobbyModal.Help, LobbyModal.Privacy };
+            for (int i = 0; i < extraPanels.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i + 3).FindPropertyRelative("id").intValue = (int)extraIds[i];
+                list.GetArrayElementAtIndex(i + 3).FindPropertyRelative("panel").objectReferenceValue = extraPanels[i];
+            }
             ms.ApplyModifiedPropertiesWithoutUndo();
             shopPanel.SetActive(false); inventoryPanel.SetActive(false);
             loading.SetActive(false); welcome.SetActive(false); error.SetActive(false); lobby.SetActive(false); gift.SetActive(false);
