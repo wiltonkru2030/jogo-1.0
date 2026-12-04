@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using PandinhaX.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PandinhaX.Infrastructure
+{
+    [Serializable]
+    public sealed class PuzzleCellView
+    {
+        public Button button;
+        public Image fruit, obstacle;
+        public Text durability;
+    }
+
+    // Partida em memória, campanha persistida. A UI nunca fornece pontuação ou prêmio.
+    public sealed class UnityPuzzlePanel : MonoBehaviour
+    {
+        [SerializeField] private UnitySaveController saves;
+        [SerializeField] private UnityOpeningController opening;
+        [SerializeField] private GridLayoutGroup grid;
+        [SerializeField] private PuzzleCellView[] cells;
+        [SerializeField] private Sprite[] fruits, obstacles;
+        [SerializeField] private Button[] powers;
+        [SerializeField] private Text[] powerCounts;
+        [SerializeField] private Text title, status, goals, feedback, nextText;
+        [SerializeField] private Button next, retry;
+        private int selected = -1, hintA = -1, hintB = -1, level = 1;
+        private PuzzlePower? selectedPower;
+        private bool wired;
+        private float nextTap;
+        private PuzzleCampaign Campaign => saves == null || saves.Session == null ? null : saves.Session.Puzzle;
+        private PuzzleBoard Board => Campaign?.ActiveBoard;
+        private static readonly string[] FruitNames = {"Maçã","Banana","Uva","Laranja","Pera","Morango","Melancia","Abacaxi","Pêssego"};
+
+        private void OnEnable()
+        {
+            if (!wired)
+            {
+                for (int i = 0; i < cells.Length; i++) { int slot = i; cells[i].button.onClick.AddListener(() => Tap(slot)); }
+                for (int i = 0; i < powers.Length; i++) { int slot = i; powers[i].onClick.AddListener(() => SelectPower(slot)); }
+                wired = true;
+            }
+            if (Campaign == null) return;
+            if (Board == null) StartLevel(Campaign.Unlocked);
+            else { level = Campaign.ActiveLevel.Id; ClearSelection(); Refresh(); }
+        }
+        private void OnRectTransformDimensionsChange() { if (Board != null) Resize(); }
+        private void Resize()
+        {
+            if (grid == null || Board == null) return;
+            int n = Board.Columns;
+            var rect = ((RectTransform)grid.transform).rect;
+            float size = Mathf.Max(1, Mathf.Min((rect.width - (n-1)*grid.spacing.x)/n,
+                (rect.height - (Board.Rows-1)*grid.spacing.y)/Board.Rows));
+            grid.constraintCount = n; grid.cellSize = new Vector2(size,size);
+        }
+        private void ClearSelection() { selected = hintA = hintB = -1; selectedPower = null; }
+        private bool IsOpen => opening != null && opening.Flow.Modal == LobbyModal.Puzzle && opening.Flow.Screen == OpeningScreen.Lobby;
+        private void StartLevel(int id)
+        {
+            if (Campaign == null || !Campaign.TryStart(id, Guid.NewGuid().GetHashCode())) return;
+            level = id; ClearSelection(); feedback.text = "Combine três ou mais frutas."; Refresh();
+        }
+        public void Retry()
+        {
+            if (!IsOpen || Board == null || (Board.Status == PuzzleStatus.Won && !Campaign.Recorded)) return;
+            StartLevel(level);
+        }
+        public void NextLevel()
+        {
+            if (!IsOpen || Board == null) return;
+            if (Board.Status == PuzzleStatus.Won && !Campaign.Recorded) { FinishWin(); Refresh(); return; }
+            if (Board.Status == PuzzleStatus.Won && Campaign.Recorded && level < Campaign.Unlocked) StartLevel(level+1);
+        }
+        public void Hint()
+        {
+            if (!IsOpen || Board == null || Board.Status != PuzzleStatus.Playing) return;
+            ClearSelection();
+            if (Board.TryFindMove(out int ar,out int ac,out int br,out int bc))
+            { hintA=ar*Board.Columns+ac; hintB=br*Board.Columns+bc; feedback.text="Troque as duas frutas destacadas."; }
+            Refresh();
+        }
+        private void SelectPower(int index)
+        {
+            if (!IsOpen || Board == null || Board.Status != PuzzleStatus.Playing) return;
+            var power=(PuzzlePower)index;
+            if (Board.PowerCount(power)<=0) return;
+            ClearSelection(); selectedPower=power;
+            if (power==PuzzlePower.FuracaoBambu) Resolve(Board.TryUsePower(power,0,0));
+            else { feedback.text="Escolha a fruta alvo."; Refresh(); }
+        }
+        private void Tap(int index)
+        {
+            if (!IsOpen || Board == null || Board.Status != PuzzleStatus.Playing || index>=Board.Rows*Board.Columns || Time.unscaledTime<nextTap) return;
+            nextTap=Time.unscaledTime+.08f;
+            int r=index/Board.Columns,c=index%Board.Columns;
+            hintA=hintB=-1;
+            if (selectedPower.HasValue) { var p=selectedPower.Value; ClearSelection(); Resolve(Board.TryUsePower(p,r,c)); return; }
+            if (selected==index) { selected=-1; Refresh(); return; }
+            if (selected<0 || Math.Abs(selected/Board.Columns-r)+Math.Abs(selected%Board.Columns-c)!=1)
+            { selected=index; Refresh(); return; }
+            int old=selected; ClearSelection();
+            Resolve(Board.TrySwap(old/Board.Columns,old%Board.Columns,r,c));
+        }
+        private void Resolve(PuzzleMove move)
+        {
+            ClearSelection();
+            if (move.Result!=PuzzleSwapResult.Accepted) { feedback.text="Essa troca não forma uma combinação."; UnityGameAudio.Play(FeedbackCue.Error); }
+            else
+            {
+                feedback.text="+"+move.Points+" pontos"+(move.Shuffled?" · Tabuleiro reorganizado":"");
+                UnityGameAudio.Play(FeedbackCue.Play);
+                if (Board.Status==PuzzleStatus.Won) FinishWin();
+                else if (Board.Status==PuzzleStatus.Lost) feedback.text="Fim dos movimentos. Tente novamente!";
+            }
+            Refresh();
+        }
+        private void FinishWin()
+        {
+            if (!Campaign.Recorded && !Campaign.RecordWin())
+            { feedback.text="Não foi possível registrar a vitória. Verifique o saldo e tente novamente."; return; }
+            bool saved=saves.TrySave();
+            feedback.text=saved?"Vitória! Progresso registrado.":saves.LastError;
+            UnityGameAudio.Play(saved?FeedbackCue.Reward:FeedbackCue.Error);
+        }
+        private void Refresh()
+        {
+            var b=Board;if(b==null)return;
+            Resize();
+            title.text="Puzzle de Frutas · Fase "+level+" / "+PuzzleLevels.Count;
+            status.text="Pontos "+b.Score+" / "+b.TargetScore+"   |   Movimentos "+b.MovesLeft;
+            var targets=new List<string>();
+            for(int i=0;i<b.FruitCount;i++) if(b.FruitTarget((PuzzleFruit)i)>0)
+                targets.Add(FruitNames[i]+" "+b.FruitCollected((PuzzleFruit)i)+"/"+b.FruitTarget((PuzzleFruit)i));
+            targets.Add("Obstáculos: "+b.ObstaclesRemaining);
+            goals.text=string.Join("  ·  ",targets);
+            for(int i=0;i<cells.Length;i++)
+            {
+                var v=cells[i];bool visible=i<b.Rows*b.Columns;
+                v.button.gameObject.SetActive(visible); if(!visible)continue;
+                int r=i/b.Columns,c=i%b.Columns;
+                v.fruit.sprite=fruits[(int)b.Get(r,c)];
+                int obstacle=(int)b.ObstacleAt(r,c);
+                v.obstacle.enabled=obstacle>0; if(obstacle>0)v.obstacle.sprite=obstacles[obstacle-1];
+                v.durability.text=obstacle>0?b.ObstacleDurability(r,c).ToString():"";
+                v.button.targetGraphic.color=i==selected||i==hintA||i==hintB?new Color32(255,201,102,255):Color.white;
+                v.button.interactable=b.Status==PuzzleStatus.Playing;
+            }
+            for(int i=0;i<powers.Length;i++)
+            {
+                int n=b.PowerCount((PuzzlePower)i);powerCounts[i].text=n.ToString();
+                powers[i].interactable=b.Status==PuzzleStatus.Playing&&n>0;
+            }
+            next.interactable=b.Status==PuzzleStatus.Won&&(!Campaign.Recorded||level<Campaign.Unlocked);
+            nextText.text=!Campaign.Recorded&&b.Status==PuzzleStatus.Won?"Registrar vitória":"Próxima fase";
+            retry.interactable=b.Status!=PuzzleStatus.Won||Campaign.Recorded;
+        }
+    }
+}
