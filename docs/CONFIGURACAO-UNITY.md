@@ -23,3 +23,5 @@ Atualização: gerador também monta loja e inventário com seis cartões por p�
 Atualização: gerador monta também nove modais, incluindo ajustes persistentes, informações de conta visitante/ajuda/privacidade, missões, conquistas e calendário. Ver [configurações e recompensas](CONFIGURACOES-E-RECOMPENSAS-VISUAIS.md). Áudio e permissões ainda não integrados.
 
 Atualização: volumes de música/efeitos e vibração ligados ao serviço UnityGameAudio. Sons sintetizados provisórios, validação em aparelho pendente; qualidade gráfica permanece preferência. Ver [áudio](AUDIO-E-VIBRACAO.md).
+
+Atualização: gerador liga UnityPandaAnimator e UnityPandaVfx; dez sprites de efeito, expressões e reações. Ver [animações](ANIMACOES-E-EFEITOS.md). Ainda exige execução no Editor.
