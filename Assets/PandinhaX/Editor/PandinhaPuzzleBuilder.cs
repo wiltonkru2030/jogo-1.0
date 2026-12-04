@@ -60,11 +60,14 @@ namespace PandinhaX.EditorTools
             var powers=new Button[6];var counts=new Text[6];
             for(int i=0;i<6;i++)
             {
-                float x=.73f+(i%2)*.12f;float y=.62f-(i/2)*.15f;
-                var button=MakeButton(b,"Power "+i,"",x,y,x+.11f,y+.14f,null);
+                int helperRow=i==0?0:i==1?1:2;
+                float x=.755f;float y=.63f-helperRow*.15f;
+                var button=MakeButton(b,"Power "+i,"",x,y,x+.19f,y+.14f,null);
                 ImageAt(button.transform,"Icon",Import(Art+p+powerPaths[i]+".png",true),.05f,.20f,.95f,.97f);
                 counts[i]=Label(button.transform,"Count","0",.02f,0,.98f,.27f,22,Dark);
                 powers[i]=button;
+                // Especiais de combinação aparecem na própria grade, não como cargas laterais.
+                if(i==2||i==3||i==4)button.gameObject.SetActive(false);
             }
             MakeButton(b,"Hint","Dica",.73f,.17f,.97f,.25f,controller.Hint);
             var retry=MakeButton(b,"Retry","Reiniciar",.73f,.08f,.97f,.16f,controller.Retry);
