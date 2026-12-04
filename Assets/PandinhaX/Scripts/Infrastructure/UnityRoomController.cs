@@ -65,7 +65,8 @@ namespace PandinhaX.Infrastructure
         private void Navigate(Func<bool> select)
         {
             if (session == null || transitioning || !isActiveAndEnabled || !select()) return;
-            if (saves != null) saves.TrySave();
+            bool saved = saves == null || saves.TrySave();
+            UnityGameAudio.Play(saved ? FeedbackCue.Navigate : FeedbackCue.Error);
             StartCoroutine(Transition());
         }
 
