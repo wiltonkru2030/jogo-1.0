@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using PandinhaX.Core;
 using UnityEngine;
@@ -30,6 +31,9 @@ namespace PandinhaX.Infrastructure
         private PuzzlePower? selectedPower;
         private bool wired;
         private float nextTap;
+        private bool swapping;
+        private RectTransform movingA, movingB;
+        private Vector2 originA, originB;
         private Vector2 lastGridSize;
         private int lastColumns, lastRows;
         private PuzzleCampaign Campaign => saves == null || saves.Session == null ? null : saves.Session.Puzzle;
@@ -40,7 +44,10 @@ namespace PandinhaX.Infrastructure
         {
             if (!wired)
             {
-                for (int i = 0; i < cells.Length; i++) { int slot = i; cells[i].button.onClick.AddListener(() => Tap(slot)); }
+                for (int i = 0; i < cells.Length; i++) { int slot = i; cells[i].button.onClick.AddListener(() => Tap(slot));
+                    var gesture = cells[i].button as PuzzleFruitButton;
+                    if (gesture == null) gesture = cells[i].button.GetComponent<PuzzleFruitButton>();
+                    if (gesture != null) gesture.Configure(this, slot); }
                 for (int i = 0; i < powers.Length; i++) { int slot = i; powers[i].onClick.AddListener(() => SelectPower(slot)); }
                 wired = true;
             }
@@ -65,22 +72,22 @@ namespace PandinhaX.Infrastructure
         private void StartLevel(int id)
         {
             if (Campaign == null || !Campaign.TryStart(id, Guid.NewGuid().GetHashCode())) return;
-            level = id; ClearSelection(); feedback.text = "Combine três ou mais frutas."; Refresh();
+            level = id; ClearSelection(); feedback.text = "Deslize uma fruta para combinar três ou mais."; Refresh();
         }
         public void Retry()
         {
-            if (!IsOpen || Board == null || (Board.Status == PuzzleStatus.Won && !Campaign.Recorded)) return;
+            if (swapping || !IsOpen || Board == null || (Board.Status == PuzzleStatus.Won && !Campaign.Recorded)) return;
             StartLevel(level);
         }
         public void NextLevel()
         {
-            if (!IsOpen || Board == null) return;
+            if (swapping || !IsOpen || Board == null) return;
             if (Board.Status == PuzzleStatus.Won && !Campaign.Recorded) { FinishWin(); Refresh(); return; }
             if (Board.Status == PuzzleStatus.Won && Campaign.Recorded && level < Campaign.Unlocked) StartLevel(level+1);
         }
         public void Hint()
         {
-            if (!IsOpen || Board == null || Board.Status != PuzzleStatus.Playing) return;
+            if (swapping || !IsOpen || Board == null || Board.Status != PuzzleStatus.Playing) return;
             ClearSelection();
             if (Board.TryFindMove(out int ar,out int ac,out int br,out int bc))
             { hintA=ar*Board.Columns+ac; hintB=br*Board.Columns+bc; feedback.text="Troque as duas frutas destacadas."; }
@@ -88,7 +95,7 @@ namespace PandinhaX.Infrastructure
         }
         private void SelectPower(int index)
         {
-            if (!IsOpen || Board == null || Board.Status != PuzzleStatus.Playing) return;
+            if (swapping || !IsOpen || Board == null || Board.Status != PuzzleStatus.Playing) return;
             var power=(PuzzlePower)index;
             if (Board.PowerCount(power)<=0) return;
             ClearSelection(); selectedPower=power;
@@ -97,7 +104,7 @@ namespace PandinhaX.Infrastructure
         }
         private void Tap(int index)
         {
-            if (!IsOpen || Board == null || Board.Status != PuzzleStatus.Playing || index>=Board.Rows*Board.Columns || Time.unscaledTime<nextTap) return;
+            if (swapping || !IsOpen || Board == null || Board.Status != PuzzleStatus.Playing || index>=Board.Rows*Board.Columns || Time.unscaledTime<nextTap) return;
             nextTap=Time.unscaledTime+.08f;
             int r=index/Board.Columns,c=index%Board.Columns;
             hintA=hintB=-1;
@@ -106,8 +113,60 @@ namespace PandinhaX.Infrastructure
             if (selected<0 || Math.Abs(selected/Board.Columns-r)+Math.Abs(selected%Board.Columns-c)!=1)
             { selected=index; Refresh(); return; }
             int old=selected; ClearSelection();
-            Resolve(Board.TrySwap(old/Board.Columns,old%Board.Columns,r,c));
+            StartCoroutine(AnimateSwap(old,index));
         }
+        public void Swipe(int index, Vector2 from, Vector2 to, Camera camera)
+        {
+            if (swapping || !IsOpen || Board == null || Board.Status != PuzzleStatus.Playing ||
+                index < 0 || index >= Board.Rows*Board.Columns || selectedPower.HasValue) return;
+            var rect = (RectTransform)grid.transform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect,from,camera,out var a) ||
+                !RectTransformUtility.ScreenPointToLocalPointInRectangle(rect,to,camera,out var b)) return;
+            var delta = b-a;
+            if (!PuzzleGesture.TryDestination(index/Board.Columns,index%Board.Columns,Board.Rows,Board.Columns,
+                delta.x,delta.y,Mathf.Max(1f,grid.cellSize.x*.25f),out int r,out int c)) return;
+            ClearSelection();
+            StartCoroutine(AnimateSwap(index,r*Board.Columns+c));
+        }
+
+        private IEnumerator AnimateSwap(int a,int b)
+        {
+            swapping=true;
+            movingA=cells[a].fruit.rectTransform; movingB=cells[b].fruit.rectTransform;
+            originA=movingA.anchoredPosition; originB=movingB.anchoredPosition;
+            Vector3 worldDelta=movingB.position-movingA.position;
+            Vector2 offsetA=movingA.parent.InverseTransformVector(worldDelta);
+            Vector2 offsetB=movingB.parent.InverseTransformVector(-worldDelta);
+            yield return Tween(originA,originA+offsetA,originB,originB+offsetB);
+            var board=Board;
+            if (board==null || !IsOpen) { ResetSwap(); yield break; }
+            var result=board.TrySwap(a/board.Columns,a%board.Columns,b/board.Columns,b%board.Columns);
+            if (result.Result!=PuzzleSwapResult.Accepted)
+                yield return Tween(originA+offsetA,originA,originB+offsetB,originB);
+            ResetSwap();
+            Resolve(result);
+        }
+
+        private IEnumerator Tween(Vector2 a0,Vector2 a1,Vector2 b0,Vector2 b1)
+        {
+            float t=0;
+            while(t<.12f)
+            {
+                t+=Time.unscaledDeltaTime;
+                float f=Mathf.SmoothStep(0,1,Mathf.Clamp01(t/.12f));
+                movingA.anchoredPosition=Vector2.Lerp(a0,a1,f);
+                movingB.anchoredPosition=Vector2.Lerp(b0,b1,f);
+                yield return null;
+            }
+        }
+        private void ResetSwap()
+        {
+            if(movingA!=null)movingA.anchoredPosition=originA;
+            if(movingB!=null)movingB.anchoredPosition=originB;
+            movingA=movingB=null;swapping=false;
+        }
+        private void OnDisable() { StopAllCoroutines();ResetSwap(); }
+
         private void Resolve(PuzzleMove move)
         {
             ClearSelection();
