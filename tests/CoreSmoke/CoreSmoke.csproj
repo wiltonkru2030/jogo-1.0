@@ -11,5 +11,8 @@
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/GameSave.cs" Link="GameSave.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/LocalSaveStore.cs" Link="LocalSaveStore.cs" />
     <Compile Include="../../Assets/PandinhaX/Scripts/Core/GameSession.cs" Link="GameSession.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/InventoryState.cs" Link="InventoryState.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/ItemCatalog.cs" Link="ItemCatalog.cs" />
+    <Compile Include="../../Assets/PandinhaX/Scripts/Core/EconomyService.cs" Link="EconomyService.cs" />
   </ItemGroup>
 </Project>
