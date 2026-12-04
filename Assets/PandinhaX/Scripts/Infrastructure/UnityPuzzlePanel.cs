@@ -12,7 +12,7 @@ namespace PandinhaX.Infrastructure
     {
         public Button button;
         public Image fruit, obstacle;
-        public Text durability;
+        public Text durability, direction;
     }
 
     // Partida em memória, campanha persistida. A UI nunca fornece pontuação ou prêmio.
@@ -23,7 +23,7 @@ namespace PandinhaX.Infrastructure
         [SerializeField] private GridLayoutGroup grid;
         [SerializeField] private GameObject gameView, mapView;
         [SerializeField] private PuzzleCellView[] cells;
-        [SerializeField] private Sprite[] fruits, obstacles;
+        [SerializeField] private Sprite[] fruits, obstacles, specialSprites;
         [SerializeField] private Button[] powers;
         [SerializeField] private Text[] powerCounts;
         [SerializeField] private Text title, status, goals, feedback, nextText;
@@ -98,7 +98,7 @@ namespace PandinhaX.Infrastructure
         {
             if (Campaign == null || !Campaign.TryStart(id, Guid.NewGuid().GetHashCode())) return;
             ResetFruitVisuals();
-            level = id; ClearSelection(); feedback.text = "Deslize uma fruta para combinar três ou mais."; Refresh();
+            level = id; ClearSelection(); feedback.text = "Deslize frutas. Toque em um poder ou combine dois poderes vizinhos."; Refresh();
         }
         public void Retry()
         {
@@ -135,6 +135,7 @@ namespace PandinhaX.Infrastructure
             int r=index/Board.Columns,c=index%Board.Columns;
             hintA=hintB=-1;
             if (selectedPower.HasValue) { var p=selectedPower.Value; ClearSelection(); Resolve(Board.TryUsePower(p,r,c)); return; }
+            if (selected<0 && Board.SpecialAt(r,c)!=PuzzleSpecial.None) { ClearSelection(); Resolve(Board.TryActivateSpecial(r,c)); return; }
             if (selected==index) { selected=-1; Refresh(); return; }
             if (selected<0 || Math.Abs(selected/Board.Columns-r)+Math.Abs(selected%Board.Columns-c)!=1)
             { selected=index; Refresh(); return; }
@@ -227,7 +228,7 @@ namespace PandinhaX.Infrastructure
                     for(int c=0;c<frame.Columns;c++)
                     {
                         var image=cells[r*frame.Columns+c].fruit;
-                        image.sprite=fruits[(int)frame.Before(r,c)];
+                        SetPiece(cells[r*frame.Columns+c],frame.Before(r,c),frame.SpecialBefore(r,c));
                         image.rectTransform.anchoredPosition=Vector2.zero;
                         image.rectTransform.localScale=Vector3.one;
                         image.color=Color.white;
@@ -257,7 +258,7 @@ namespace PandinhaX.Infrastructure
                         var image=cells[r*frame.Columns+c].fruit;
                         int distance=frame.DropDistance(r,c);
                         maxDrop=Mathf.Max(maxDrop,distance);
-                        image.sprite=fruits[(int)frame.After(r,c)];
+                        SetPiece(cells[r*frame.Columns+c],frame.After(r,c),frame.SpecialAfter(r,c));
                         image.rectTransform.localScale=Vector3.one;
                         image.color=Color.white;
                         image.rectTransform.anchoredPosition=new Vector2(0,pitch*distance);
@@ -304,6 +305,13 @@ namespace PandinhaX.Infrastructure
             feedback.text=saved?"Vitória! Progresso registrado.":saves.LastError;
             UnityGameAudio.Play(saved?FeedbackCue.Reward:FeedbackCue.Error);
         }
+        private void SetPiece(PuzzleCellView view,PuzzleFruit fruit,PuzzleSpecial special)
+        {
+            int index=(int)special-1;
+            view.fruit.sprite=index>=0&&specialSprites!=null&&index<specialSprites.Length&&specialSprites[index]!=null?specialSprites[index]:fruits[(int)fruit];
+            if(view.direction!=null)view.direction.text=special==PuzzleSpecial.RocketHorizontal?"↔":special==PuzzleSpecial.RocketVertical?"↕":"";
+        }
+
         private void Refresh()
         {
             var b=Board;if(b==null)return;
@@ -320,7 +328,7 @@ namespace PandinhaX.Infrastructure
                 var v=cells[i];bool visible=i<b.Rows*b.Columns;
                 v.button.gameObject.SetActive(visible); if(!visible)continue;
                 int r=i/b.Columns,c=i%b.Columns;
-                v.fruit.sprite=fruits[(int)b.Get(r,c)];
+                SetPiece(v,b.Get(r,c),b.SpecialAt(r,c));
                 int obstacle=(int)b.ObstacleAt(r,c);
                 v.obstacle.enabled=obstacle>0; if(obstacle>0)v.obstacle.sprite=obstacles[obstacle-1];
                 v.durability.text=obstacle>0?b.ObstacleDurability(r,c).ToString():"";
