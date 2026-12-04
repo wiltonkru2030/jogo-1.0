@@ -44,3 +44,6 @@ Jardim, sala de jogos, loja, floresta de bambu. Minijogos propostos: pista de ob
 
 ## Validação
 Preservar originais; identificar, padronizar nomes ASCII snake_case e IDs, conferir extensão real, dimensões, alpha, recortes, bordas verdes, margens, escala, duplicatas e licenças. Cenários JPG/PNG opacos; objetos PNG alpha. Renomear junto com referências e .meta quando existirem. Não bloquear MVP por pendências de arte.
+
+## Complemento: abertura, conta e recompensa
+Fundo splash 16:9, arte loading 16:9, Panda dando boas-vindas, Panda segurando microfone, baú fechado e aberto com moedas (reaproveitar existente quando adequado), calendário diário em componentes separados e ícone app (já listado). Ícones de sincronização, qualidade gráfica, tutorial e privacidade podem ser controles provisórios até produção final. Não duplicar o ícone app nem bloquear MVP. Ver [fluxo detalhado](FLUXO-DE-ABERTURA-E-CONTA.md).
