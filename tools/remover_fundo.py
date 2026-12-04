@@ -36,7 +36,16 @@ def remove_green(image):
     rgba[...,:3] = rgb
     rgba[...,3] = alpha
     rgba[alpha <= 0, :3] = 0
-    return Image.fromarray(np.rint(rgba).clip(0,255).astype(np.uint8), "RGBA")
+    # Refinamento revisado: limitar a correção à faixa externa de 3 pixels.
+    # O canal alpha e as cores do interior permanecem exatamente iguais.
+    rgba8 = np.rint(rgba).clip(0,255).astype(np.uint8)
+    a = rgba8[..., 3]
+    r, g, b = np.moveaxis(rgba8[..., :3].astype(np.int16), -1, 0)
+    near = ndi.distance_transform_edt(a > 0) <= 3
+    excess = g - np.maximum(r, b)
+    edge = near & (a > 0) & (excess > 12) & (g > 1.15 * np.maximum(np.maximum(r,b), 1))
+    rgba8[...,1] = np.where(edge, np.minimum(g, np.maximum(r,b)+8), g).astype(np.uint8)
+    return Image.fromarray(rgba8, "RGBA")
 
 def main():
     files = sorted(p for p in SOURCE.rglob("*") if p.is_file() and p.suffix.lower() in EXTENSIONS)
